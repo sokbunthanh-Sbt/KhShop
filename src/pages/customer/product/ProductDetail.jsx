@@ -33,7 +33,7 @@ export default function ProductDetail() {
     ? {
         ...product,
         sizes: selectedColor?.sizes || [],
-        stock: selectedColor?.sizes?.reduce((sum, s) => sum + s.stock, 0) || 0,
+        stock: selectedColor?.sizes?.length > 0 ? selectedColor.sizes.reduce((sum, s) => sum + s.stock, 0) : product.stock,
       }
     : null;
 
@@ -55,10 +55,10 @@ export default function ProductDetail() {
 
   return (
     <main>
-      <div className="container-kh pt-4">
+      <div className="container-kh pt-0">
         <DetailBreadcrumb context={breadcrumbContext} current={product.name} />
 
-        <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
+        <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
           <ProductGallery images={galleryImages} name={product.name} />
           <ProductDetails
             product={productForDetails}

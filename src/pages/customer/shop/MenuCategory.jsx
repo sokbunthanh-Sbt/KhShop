@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useParams, Link, useLocation, useSearchParams } from 'react-router-dom';
+import { useParams, Link, NavLink, useLocation, useSearchParams } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import ShopLayout from '../../../components/customer/product/ShopLayout';
 import CategoryBanner from '../../../components/customer/shop/CategoryBanner';
@@ -126,13 +126,15 @@ export default function MenuCategory() {
       </div>
 
       {showSubcategories && (
-        <div className="container-kh pb-10">
+        <div className="container-kh pb-10 pt-2">
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {subcategories.map((cat) => (
-              <Link
+              <NavLink
                 key={cat.path}
                 to={cat.path}
-                className="group relative block aspect-[3/4] overflow-hidden bg-neutral-100"
+                className={({ isActive }) =>
+                  `group relative block aspect-[3/4] overflow-hidden bg-neutral-100 ${isActive ? 'ring-2 ring-black ring-offset-2' : ''}`
+                }
               >
                 {cat.image ? (
                   <img
@@ -150,7 +152,7 @@ export default function MenuCategory() {
                     {cat.name}
                   </h3>
                 </div>
-              </Link>
+              </NavLink>
             ))}
           </div>
         </div>

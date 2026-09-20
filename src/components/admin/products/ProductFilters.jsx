@@ -36,7 +36,7 @@ export default function ProductFilters({ search, onSearch, onSearchCommit, categ
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-admin-border bg-admin-card p-4 shadow-sm sm:flex-row sm:items-center">
       <div className="flex flex-1 items-center gap-2">
-        <SearchInput value={search} onChange={onSearch} onCommit={onSearchCommit} placeholder="Search products..." />
+        <SearchInput value={search} onChange={onSearch} onCommit={onSearchCommit} placeholder="Search products by name or SKU..." />
         <AdminButton variant="primary" size="sm" onClick={onSearchCommit}>
           <Search size={14} /> Search
         </AdminButton>

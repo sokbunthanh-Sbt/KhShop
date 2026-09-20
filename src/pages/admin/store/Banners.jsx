@@ -101,7 +101,7 @@ export default function Banners() {
       {/* Search */}
       <div className="flex items-center gap-3 rounded-xl border border-admin-border bg-admin-card p-4 shadow-sm">
         <div className="flex flex-1 items-center gap-2">
-          <SearchInput value={searchInput} onChange={setSearchInput} onCommit={handleSearchCommit} placeholder="Search banners..." />
+          <SearchInput value={searchInput} onChange={setSearchInput} onCommit={handleSearchCommit} placeholder="Search banners by title or description..." />
           <AdminButton variant="primary" size="sm" onClick={handleSearchCommit}>
             <Search size={14} /> Search
           </AdminButton>

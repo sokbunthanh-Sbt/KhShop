@@ -57,12 +57,12 @@ export default function Register() {
 
   return (
     <AuthLayout
-      title="Create Account"
+      title="Create Your Account"
       subtitle="Join KhShop to start shopping."
       footer={
         <>
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-black underline">
+          <Link to="/login" className="font-medium text-neutral-900 underline-offset-2 hover:underline">
             Sign in
           </Link>
         </>

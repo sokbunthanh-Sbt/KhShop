@@ -42,7 +42,7 @@ export default function CustomerLayout() {
     try {
       await logout();
       setConfirmOpen(false);
-      navigate('/');
+      navigate('/products/women', { replace: true });
     } catch {
       setLoggingOut(false);
     }

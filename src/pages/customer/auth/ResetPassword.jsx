@@ -53,14 +53,11 @@ export default function ResetPassword() {
   if (success) {
     return (
       <AuthLayout title="Password Reset!" subtitle="Your password has been updated successfully.">
-        <div className="flex flex-col items-center py-8 text-center">
-          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50">
-            <Lock className="h-8 w-8 text-emerald-600" />
+        <div className="flex flex-col items-center py-6 text-center">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50">
+            <Lock className="h-7 w-7 text-emerald-600" />
           </div>
-          <h2 className="heading-display text-2xl text-neutral-900">Done!</h2>
-          <p className="mt-2 text-sm text-neutral-500">
-            Redirecting to login…
-          </p>
+          <p className="text-sm text-neutral-500">Redirecting to login…</p>
         </div>
       </AuthLayout>
     );
@@ -68,10 +65,10 @@ export default function ResetPassword() {
 
   return (
     <AuthLayout
-      title="Create New Password"
+      title="Reset Password"
       subtitle="Enter a new password for your account."
       footer={
-        <Link to="/login" className="font-semibold text-black underline">
+        <Link to="/login" className="font-medium text-neutral-900 underline-offset-2 hover:underline">
           Back to sign in
         </Link>
       }

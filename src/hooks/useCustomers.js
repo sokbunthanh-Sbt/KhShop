@@ -21,7 +21,7 @@ export function useCustomers() {
       const params = { page, per_page: perPage };
       if (activeFilters.search) params.search = activeFilters.search;
       if (activeFilters.is_active && activeFilters.is_active !== 'all') {
-        params.is_active = activeFilters.is_active;
+        params.is_active = activeFilters.is_active === 'active' ? '1' : '0';
       }
 
       const result = await customerService.getAll(params, controller.signal);

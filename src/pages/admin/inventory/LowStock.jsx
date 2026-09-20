@@ -63,7 +63,7 @@ export default function LowStock() {
             value={localSearch}
             onChange={setLocalSearch}
             onCommit={handleSearchCommit}
-            placeholder="Search low stock items..."
+            placeholder="Search low stock by product name or SKU..."
           />
           <AdminButton variant="primary" size="sm" onClick={handleSearchCommit}>
             <Search size={14} /> Search

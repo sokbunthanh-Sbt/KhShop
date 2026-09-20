@@ -104,7 +104,7 @@ export default function Inventory() {
             value={localSearch}
             onChange={setLocalSearch}
             onCommit={handleSearchCommit}
-            placeholder="Search by product name or SKU..."
+            placeholder="Search inventory by product name or SKU..."
           />
           <AdminButton variant="primary" size="sm" onClick={handleSearchCommit}>
             <Search size={14} /> Search

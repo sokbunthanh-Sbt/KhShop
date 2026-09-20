@@ -5,7 +5,7 @@ const PLACEHOLDER = '/images/placeholder.svg';
 
 export function mapApiProductList(raw) {
   const firstVariant = raw.variants?.[0];
-  const image = firstVariant?.image?.image_path || PLACEHOLDER;
+  const image = firstVariant?.image?.image_path || raw.images?.[0]?.image_path || PLACEHOLDER;
 
   const price = Number(raw.price) || 0;
   const salePrice = raw.sale_price != null ? Number(raw.sale_price) : null;
@@ -90,10 +90,14 @@ export const productService = {
         })),
       }));
 
-      const stock = colors.reduce(
+      const stock = raw.total_stock ?? colors.reduce(
         (sum, c) => sum + c.sizes.reduce((s, sz) => s + sz.stock, 0),
         0
       );
+
+      const images = colors.length > 0 && colors[0].images.length > 0
+        ? colors[0].images
+        : [PLACEHOLDER];
 
       return {
         id: raw.id,
@@ -102,6 +106,7 @@ export const productService = {
         description: raw.description || null,
         price: Number(raw.price) || 0,
         oldPrice: raw.sale_price != null ? Number(raw.sale_price) : null,
+        images,
         colors,
         stock,
         reviews: 0,

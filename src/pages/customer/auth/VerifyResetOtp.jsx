@@ -25,12 +25,11 @@ export default function VerifyResetOtp() {
   if (success) {
     return (
       <AuthLayout title="OTP Verified!" subtitle="Your OTP has been verified. Redirecting to reset password…">
-        <div className="flex flex-col items-center py-8 text-center">
-          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50">
-            <ShieldCheck className="h-8 w-8 text-emerald-600" />
+        <div className="flex flex-col items-center py-6 text-center">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50">
+            <ShieldCheck className="h-7 w-7 text-emerald-600" />
           </div>
-          <h2 className="heading-display text-2xl text-neutral-900">Verified!</h2>
-          <p className="mt-2 text-sm text-neutral-500">Redirecting to reset password…</p>
+          <p className="text-sm text-neutral-500">Redirecting to reset password…</p>
         </div>
       </AuthLayout>
     );
@@ -38,10 +37,10 @@ export default function VerifyResetOtp() {
 
   return (
     <AuthLayout
-      title="Verify OTP"
+      title="Verify Your OTP"
       subtitle="Enter the 6-digit code sent to your email to verify the password reset."
       footer={
-        <Link to="/forgot-password" className="font-semibold text-black underline">
+        <Link to="/forgot-password" className="font-medium text-neutral-900 underline-offset-2 hover:underline">
           Back to forgot password
         </Link>
       }

@@ -44,12 +44,12 @@ export default function Login() {
 
   return (
     <AuthLayout
-      title="Sign In"
-      subtitle="Welcome back. Sign in to continue."
+      title="Welcome Back"
+      subtitle="Sign in to your account to continue."
       footer={
         <>
-          Don't have an account?{' '}
-          <Link to="/register" className="font-semibold text-black underline">
+          Don&apos;t have an account?{' '}
+          <Link to="/register" className="font-medium text-neutral-900 underline-offset-2 hover:underline">
             Create one
           </Link>
         </>
@@ -72,7 +72,7 @@ export default function Login() {
         <div className="mb-4">
           <div className="flex items-center justify-between">
             <label htmlFor="password" className="label-kh">Password</label>
-            <Link to="/forgot-password" className="mb-2 text-xs font-semibold text-neutral-500 hover:text-black">
+            <Link to="/forgot-password" className="mb-1.5 text-xs font-medium text-neutral-500 underline-offset-2 hover:text-neutral-900 hover:underline">
               Forgot password?
             </Link>
           </div>

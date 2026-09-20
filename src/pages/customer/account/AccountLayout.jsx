@@ -1,11 +1,12 @@
 import { useState, useCallback } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, Link, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   User,
   Package,
   MapPin,
   Heart,
+  Key,
   LogOut,
 } from 'lucide-react';
 import { useAuth } from '../../../store/AuthContext';
@@ -34,7 +35,7 @@ export default function AccountLayout({ children }) {
     try {
       await logout();
       setConfirmOpen(false);
-      navigate('/');
+      navigate('/products/women', { replace: true });
     } catch {
       setLoggingOut(false);
     }
@@ -76,6 +77,15 @@ export default function AccountLayout({ children }) {
                       </NavLink>
                     </li>
                   ))}
+                  <li className="border-b border-neutral-100">
+                    <Link
+                      to="/forgot-password"
+                      className="flex items-center gap-3 px-5 py-3.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50"
+                    >
+                      <Key size={17} />
+                      Change Password
+                    </Link>
+                  </li>
                   <li className="border-t border-neutral-100">
                     <button
                       onClick={handleLogout}

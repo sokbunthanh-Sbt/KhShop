@@ -132,7 +132,7 @@ export default function Categories() {
       {/* Search */}
       <div className="flex items-center gap-3 rounded-xl border border-admin-border bg-admin-card p-4 shadow-sm">
         <div className="flex flex-1 items-center gap-2">
-          <SearchInput value={searchInput} onChange={setSearchInput} onCommit={handleSearchCommit} placeholder="Search categories..." />
+          <SearchInput value={searchInput} onChange={setSearchInput} onCommit={handleSearchCommit} placeholder="Search categories by name..." />
           <AdminButton variant="primary" size="sm" onClick={handleSearchCommit}>
             <Search size={14} /> Search
           </AdminButton>

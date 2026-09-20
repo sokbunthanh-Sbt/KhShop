@@ -66,18 +66,25 @@ export function useProduct(slug) {
       return;
     }
     let active = true;
-    setProduct(null);
-    setLoading(true);
     setError(null);
+    if (!product) {
+      setLoading(true);
+    }
 
     const load = async () => {
       try {
         const p = await productService.getProduct(slug);
-        if (active) setProduct(p);
+        if (active) {
+          if (p !== null) {
+            setProduct(p);
+          }
+          setLoading(false);
+        }
       } catch (err) {
-        if (active) setError(err.message || 'Failed to load product.');
-      } finally {
-        if (active) setLoading(false);
+        if (active) {
+          setError(err.message || 'Failed to load product.');
+          setLoading(false);
+        }
       }
     };
 

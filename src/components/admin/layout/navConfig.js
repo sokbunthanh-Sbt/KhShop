@@ -9,7 +9,6 @@ import {
   PieChart,
   UserRound,
   Image,
-  Bookmark,
   Settings,
   Shield,
   Truck,
@@ -60,7 +59,6 @@ export const navGroups = [
     expandable: true,
     items: [
       { label: 'Banners', path: '/admin/store/banners', icon: Image, end: true },
-      { label: 'Collections', path: '/admin/store/collections', icon: Bookmark, end: true },
     ],
   },
   {

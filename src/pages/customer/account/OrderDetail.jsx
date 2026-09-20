@@ -2,6 +2,7 @@
 import { useParams, Link } from 'react-router-dom';
 import { ChevronRight, AlertCircle, Loader2 } from 'lucide-react';
 import AccountLayout from './AccountLayout';
+import BackButton from '../../../components/common/BackButton';
 import { orderService } from '../../../services/orderService';
 import OrderStatusBadge from '../../../components/customer/account/OrderStatusBadge';
 import { formatPrice } from '../../../utils/formatPrice';
@@ -129,6 +130,7 @@ export default function OrderDetail() {
 
   return (
     <AccountLayout>
+      <BackButton />
       <nav className="mb-6 flex items-center gap-2 text-sm text-neutral-500" aria-label="Breadcrumb">
         <Link to="/account/orders" className="hover:text-black">Orders</Link>
         <ChevronRight size={12} />

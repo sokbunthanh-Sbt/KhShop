@@ -95,7 +95,7 @@ export default function Orders() {
               value={localSearch}
               onChange={setLocalSearch}
               onCommit={handleSearchCommit}
-              placeholder="Search by order ID, customer name, email, or phone..."
+              placeholder="Search orders by order ID, customer name, email, or phone..."
             />
             <AdminButton variant="primary" size="sm" onClick={handleSearchCommit}>
               <Search size={14} /> Search

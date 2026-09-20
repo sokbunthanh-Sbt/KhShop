@@ -81,7 +81,7 @@ export default function Customers() {
             value={localSearch}
             onChange={setLocalSearch}
             onCommit={handleSearchCommit}
-            placeholder="Search by name, email, or phone..."
+            placeholder="Search customers by name, email, or phone..."
           />
           <AdminButton variant="primary" size="sm" onClick={handleSearchCommit}>
             <Search size={14} /> Search

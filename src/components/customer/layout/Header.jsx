@@ -256,6 +256,7 @@ export default function Header({ navigation = [], onLogout }) {
             {/* Account */}
             <Link
               to={user ? '/account' : '/login'}
+              state={user ? undefined : { from: location.pathname }}
               className="hidden h-11 w-11 items-center justify-center text-black transition-colors hover:text-neutral-500 sm:flex"
               aria-label={user ? 'Account' : 'Sign in'}
             >

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Check, Loader2 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import AccountLayout from './AccountLayout';
 import { useAuth } from '../../../store/AuthContext';
 import { authService } from '../../../services/authService';
@@ -8,6 +8,7 @@ import { authService } from '../../../services/authService';
 export default function Profile() {
   const { user, updateUser } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [form, setForm] = useState({
     name: user?.name || '',
     email: user?.email || '',
@@ -38,7 +39,7 @@ export default function Profile() {
       }
     } catch (err) {
       if (err?.response?.status === 401) {
-        navigate('/login', { replace: true });
+        navigate('/login', { replace: true, state: { from: location.pathname } });
       }
     } finally {
       setFetching(false);

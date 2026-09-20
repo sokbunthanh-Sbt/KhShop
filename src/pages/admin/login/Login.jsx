@@ -145,6 +145,9 @@ export default function Login() {
                 />
                 Remember me
               </label>
+              <Link to="/forgot-password" className="text-sm font-medium text-neutral-600 transition-colors hover:text-neutral-900">
+                Forgot Password?
+              </Link>
             </div>
 
             <button

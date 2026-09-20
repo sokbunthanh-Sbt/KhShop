@@ -15,13 +15,14 @@ const RouterSwitch = () => {
 
 function Auth401Handler() {
   const navigate = useNavigate();
+  const location = useLocation();
   useEffect(() => {
     const handler = () => {
-      navigate('/login', { replace: true });
+      navigate('/login', { replace: true, state: { from: location.pathname } });
     };
     window.addEventListener('auth:401', handler);
     return () => window.removeEventListener('auth:401', handler);
-  }, [navigate]);
+  }, [navigate, location.pathname]);
   return null;
 }
 

@@ -103,8 +103,8 @@ export default function OtpInput({ onSubmit, onResend, email }) {
       )}
 
       <div className="mb-6">
-        <label className="label-kh mb-3 block text-center">Verification Code</label>
-        <div className="flex justify-center gap-2" onPaste={handlePaste}>
+        <label className="mb-3 block text-center text-sm font-medium text-neutral-700">Verification Code</label>
+        <div className="flex justify-center gap-2.5" onPaste={handlePaste}>
           {otp.map((digit, index) => (
             <input
               key={index}
@@ -115,12 +115,12 @@ export default function OtpInput({ onSubmit, onResend, email }) {
               value={digit}
               onChange={(e) => handleChange(index, e.target.value)}
               onKeyDown={(e) => handleKeyDown(index, e)}
-              className={`h-14 w-12 text-center text-xl font-sans font-bold outline-none transition-all duration-200 border-b-2 ${
+              className={`h-14 w-12 rounded-lg border-2 text-center text-xl font-sans font-bold outline-none transition-all duration-150 ${
                 errors.otp
-                  ? 'border-red-500 text-red-600 focus:border-red-500'
+                  ? 'border-red-400 bg-red-50/50 text-red-600 focus:border-red-500 focus:ring-2 focus:ring-red-500/10'
                   : digit
-                  ? 'border-black text-black'
-                  : 'border-neutral-300 text-neutral-400 focus:border-black'
+                  ? 'border-neutral-900 bg-neutral-50 text-neutral-900 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10'
+                  : 'border-neutral-200 bg-white text-neutral-900 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10'
               }`}
               aria-label={`Digit ${index + 1}`}
               disabled={loading}
@@ -151,7 +151,7 @@ export default function OtpInput({ onSubmit, onResend, email }) {
               type="button"
               onClick={handleResend}
               disabled={resending}
-              className="font-semibold text-black underline hover:text-neutral-600 disabled:cursor-not-allowed disabled:text-neutral-400"
+              className="font-medium text-neutral-900 underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:text-neutral-400"
             >
               {resending ? 'Sending…' : 'Resend Code'}
             </button>

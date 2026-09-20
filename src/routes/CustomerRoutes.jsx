@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import AppLayout from '../layouts/CustomerLayout';
 import ProtectedRoute from '../components/common/ProtectedRoute';
 import Loading from '../components/common/Loading';
@@ -40,6 +40,15 @@ export default function AppRoutes() {
   return (
     <Suspense fallback={<Loading full />}>
       <Routes>
+        {/* Auth Routes — outside CustomerLayout (no Navbar/Footer) */}
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route path="/verify-reset-otp" element={<VerifyResetOtp />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+
+        {/* Customer pages — wrapped by CustomerLayout (Navbar + Footer) */}
         <Route element={<AppLayout />}>
           <Route path="/" element={<Home />} />
 
@@ -49,6 +58,9 @@ export default function AppRoutes() {
           {/* Product Menu + Category Routes (nested) */}
           <Route path="/products/:menuSlug/:categorySlug" element={<Category />} />
           <Route path="/products/:menuSlug" element={<MenuCategory />} />
+
+          {/* /products → redirect to /products/women */}
+          <Route path="/products" element={<Navigate to="/products/women" replace />} />
 
           {/* Legacy standalone category route (backward compat) */}
           <Route path="/category/:categorySlug" element={<Category />} />
@@ -62,14 +74,6 @@ export default function AppRoutes() {
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
           <Route path="/order-success/:id" element={<OrderSuccess />} />
-
-          {/* Auth Routes */}
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/verify-email" element={<VerifyEmail />} />
-          <Route path="/verify-reset-otp" element={<VerifyResetOtp />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
 
           {/* Protected Account Routes */}
           <Route path="/account" element={<ProtectedRoute><Account /></ProtectedRoute>} />

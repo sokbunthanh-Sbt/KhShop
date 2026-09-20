@@ -35,7 +35,7 @@ export default function ForgotPassword() {
       title="Forgot Password?"
       subtitle="Enter your email and we&apos;ll send you a 6-digit OTP to reset your password."
       footer={
-        <Link to="/login" className="font-semibold text-black underline">
+        <Link to="/login" className="font-medium text-neutral-900 underline-offset-2 hover:underline">
           Back to sign in
         </Link>
       }
