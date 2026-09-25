@@ -9,6 +9,7 @@ export default function ConfirmModal({
   title = 'Are you sure?',
   message = 'This action cannot be undone.',
   confirmLabel = 'Delete',
+  loadingLabel = 'Please wait...',
   loading = false,
 }) {
   return (
@@ -22,7 +23,7 @@ export default function ConfirmModal({
         </div>
       </div>
       <div className="mt-6 flex justify-end gap-2">
-        <AdminButton variant="cancel" onClick={onClose}>
+        <AdminButton variant="cancel" onClick={onClose} disabled={loading}>
           Cancel
         </AdminButton>
         <AdminButton
@@ -30,7 +31,7 @@ export default function ConfirmModal({
           onClick={() => onConfirm()}
           disabled={loading}
         >
-          {loading ? 'Please wait...' : confirmLabel}
+          {loading ? loadingLabel : confirmLabel}
         </AdminButton>
       </div>
     </Modal>

@@ -3,9 +3,13 @@ import { Search } from 'lucide-react';
 import SearchInput from '../../../components/admin/common/SearchInput';
 import AdminButton from '../../../components/admin/common/AdminButton';
 import StatusBadge from '../../../components/admin/common/StatusBadge';
+import ConfirmModal from '../../../components/admin/common/ConfirmModal';
+import Toast from '../../../components/admin/common/Toast';
+import useToast from '../../../hooks/useToast';
 import AdminLoading from '../../../components/common/Loading';
 import Pagination from '../../../components/common/Pagination';
 import { useCustomers } from '../../../hooks/useCustomers';
+import { customerService } from '../../../services/admin/customerService';
 import { formatPrice } from '../../../utils/formatPrice';
 import { formatDate } from '../../../utils/formatDate';
 
@@ -21,10 +25,39 @@ export default function Customers() {
     goToPage,
     changePerPage,
     applyFilters,
+    updateCustomer,
   } = useCustomers();
 
   const [localSearch, setLocalSearch] = useState(filters.search);
   const [statusFilter, setStatusFilter] = useState(filters.is_active || 'all');
+  const [toggleTarget, setToggleTarget] = useState(null);
+  const [toggling, setToggling] = useState(false);
+  const { toasts, show: showToast, remove } = useToast();
+
+  const handleToggleRequest = useCallback((customer) => {
+    setToggleTarget(customer);
+  }, []);
+
+  const handleToggleConfirm = useCallback(async () => {
+    if (!toggleTarget || toggling) return;
+    setToggling(true);
+    const newActive = !toggleTarget.is_active;
+    try {
+      await customerService.updateStatus(toggleTarget.id, newActive);
+      updateCustomer(toggleTarget.id, { is_active: newActive });
+      setToggleTarget(null);
+      showToast(
+        newActive
+          ? 'Customer activated successfully.'
+          : 'Customer deactivated successfully.'
+      );
+    } catch (err) {
+      // keep modal open + unchanged status so the admin can retry
+      showToast(err?.response?.data?.message || 'Failed to update customer status.');
+    } finally {
+      setToggling(false);
+    }
+  }, [toggleTarget, toggling, updateCustomer, showToast]);
 
   const handleSearchCommit = useCallback(() => {
     applyFilters({
@@ -147,7 +180,17 @@ export default function Customers() {
                     </td>
                     <td className="px-5 py-3.5 text-sm text-slate-500">{formatDate(c.created_at)}</td>
                     <td className="px-5 py-3.5 text-center">
-                      <AdminButton variant="ghost" size="sm" to={`/admin/customers/${c.id}`}>View</AdminButton>
+                      <div className="flex items-center justify-center gap-2">
+                        <AdminButton variant="ghost" size="sm" to={`/admin/customers/${c.id}`}>View</AdminButton>
+                        <AdminButton
+                          variant={c.is_active ? 'danger' : 'success'}
+                          size="sm"
+                          disabled={toggling}
+                          onClick={() => handleToggleRequest(c)}
+                        >
+                          {c.is_active ? 'Deactivate' : 'Activate'}
+                        </AdminButton>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -179,8 +222,16 @@ export default function Customers() {
                   <span className="font-semibold text-slate-900">{formatPrice(c.total_spent)}</span>
                   <span className="text-slate-500">{c.orders_count} orders</span>
                 </div>
-                <div className="mt-3 flex justify-end">
+                <div className="mt-3 flex justify-end gap-2">
                   <AdminButton variant="ghost" size="sm" to={`/admin/customers/${c.id}`}>View</AdminButton>
+                  <AdminButton
+                    variant={c.is_active ? 'danger' : 'success'}
+                    size="sm"
+                    disabled={toggling}
+                    onClick={() => handleToggleRequest(c)}
+                  >
+                    {c.is_active ? 'Deactivate' : 'Activate'}
+                  </AdminButton>
                 </div>
               </div>
             ))
@@ -207,6 +258,24 @@ export default function Customers() {
           <Pagination page={pagination.currentPage} totalPages={pagination.lastPage} onChange={goToPage} />
         )}
       </div>
+
+      {/* Status Toggle Confirmation */}
+      <ConfirmModal
+        open={!!toggleTarget}
+        onClose={() => { if (!toggling) setToggleTarget(null); }}
+        onConfirm={handleToggleConfirm}
+        title={toggleTarget?.is_active ? 'Deactivate Customer?' : 'Activate Customer?'}
+        message={
+          toggleTarget?.is_active
+            ? 'Are you sure you want to deactivate this customer? They will no longer be able to log in until their account is activated again.'
+            : 'Are you sure you want to activate this customer? They will be able to log in again.'
+        }
+        confirmLabel={toggleTarget?.is_active ? 'Deactivate' : 'Activate'}
+        loadingLabel={toggleTarget?.is_active ? 'Deactivating...' : 'Activating...'}
+        loading={toggling}
+      />
+
+      <Toast toasts={toasts} onRemove={remove} />
     </div>
   );
 }

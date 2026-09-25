@@ -5,6 +5,8 @@ import AdminLoading from '../../../components/common/Loading';
 import AdminButton from '../../../components/admin/common/AdminButton';
 import StatusBadge from '../../../components/admin/common/StatusBadge';
 import Modal from '../../../components/common/Modal';
+import Toast from '../../../components/admin/common/Toast';
+import useToast from '../../../hooks/useToast';
 import { customerService } from '../../../services/admin/customerService';
 import { formatPrice } from '../../../utils/formatPrice';
 import { formatDate } from '../../../utils/formatDate';
@@ -16,6 +18,7 @@ export default function CustomerDetails() {
   const [error, setError] = useState(null);
   const [updating, setUpdating] = useState(false);
   const [showStatusModal, setShowStatusModal] = useState(false);
+  const { toasts, show: showToast, remove } = useToast();
 
   useEffect(() => {
     let cancelled = false;
@@ -32,10 +35,10 @@ export default function CustomerDetails() {
   }, [id]);
 
   const handleStatusToggle = useCallback(async () => {
-    if (!data) return;
+    if (!data || updating) return;
     setUpdating(true);
+    const newActive = !data.customer.is_active;
     try {
-      const newActive = !data.customer.is_active;
       const updated = await customerService.updateStatus(data.customer.id, newActive);
       if (updated) {
         setData((prev) => ({
@@ -44,12 +47,18 @@ export default function CustomerDetails() {
         }));
       }
       setShowStatusModal(false);
-    } catch {
-      // keep old state on failure
+      showToast(
+        newActive
+          ? 'Customer activated successfully.'
+          : 'Customer deactivated successfully.'
+      );
+    } catch (err) {
+      // keep modal open + old status so the admin can retry
+      showToast(err?.response?.data?.message || 'Failed to update customer status.');
     } finally {
       setUpdating(false);
     }
-  }, [data]);
+  }, [data, updating, showToast]);
 
   if (loading) return <AdminLoading />;
 
@@ -204,12 +213,16 @@ export default function CustomerDetails() {
       </div>
 
       {/* Status Toggle Modal */}
-      <Modal isOpen={showStatusModal} onClose={() => setShowStatusModal(false)} title={customer.is_active ? 'Deactivate Customer' : 'Activate Customer'}>
+      <Modal
+        open={showStatusModal}
+        onClose={() => { if (!updating) setShowStatusModal(false); }}
+        title={customer.is_active ? 'Deactivate Customer?' : 'Activate Customer?'}
+      >
         <div className="space-y-4">
           <p className="text-sm text-neutral-600">
             {customer.is_active
-              ? `Are you sure you want to deactivate ${customer.name}? They will lose access to their account.`
-              : `Are you sure you want to activate ${customer.name}? They will regain access to their account.`}
+              ? 'Are you sure you want to deactivate this customer? They will no longer be able to log in until their account is activated again.'
+              : 'Are you sure you want to activate this customer? They will be able to log in again.'}
           </p>
           <div className="flex justify-end gap-3">
             <AdminButton variant="secondary" onClick={() => setShowStatusModal(false)} disabled={updating}>
@@ -220,11 +233,15 @@ export default function CustomerDetails() {
               onClick={handleStatusToggle}
               disabled={updating}
             >
-              {updating ? 'Updating...' : customer.is_active ? 'Yes, deactivate' : 'Yes, activate'}
+              {updating
+                ? customer.is_active ? 'Deactivating...' : 'Activating...'
+                : customer.is_active ? 'Deactivate' : 'Activate'}
             </AdminButton>
           </div>
         </div>
       </Modal>
+
+      <Toast toasts={toasts} onRemove={remove} />
     </div>
   );
 }

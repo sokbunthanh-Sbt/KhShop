@@ -57,6 +57,12 @@ export function useCustomers() {
     load(1, pagination.perPage, newFilters);
   }, [load, pagination.perPage]);
 
+  const updateCustomer = useCallback((id, changes) => {
+    setCustomers((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, ...changes } : c))
+    );
+  }, []);
+
   return {
     customers,
     loading,
@@ -67,5 +73,6 @@ export function useCustomers() {
     goToPage,
     changePerPage,
     applyFilters,
+    updateCustomer,
   };
 }
