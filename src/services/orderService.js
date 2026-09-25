@@ -6,8 +6,8 @@ export const orderService = {
     return data;
   },
 
-  async getOrders() {
-    const { data } = await api.get('/v1/order/');
+  async getOrders(params = {}) {
+    const { data } = await api.get('/v1/order/', { params });
     return data;
   },
 
@@ -17,7 +17,7 @@ export const orderService = {
   },
 
   async cancelOrder(id) {
-    const { data } = await api.post(`/v1/order/${id}/cancel`);
+    const { data } = await api.patch(`/v1/order/${id}/cancel`);
     return data;
   },
 };

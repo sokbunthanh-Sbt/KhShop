@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom';
-import { Minus, Plus, Trash2 } from 'lucide-react';
+import { Minus, Plus, Trash2, Loader2 } from 'lucide-react';
 import { formatPrice } from '../../../utils/formatPrice';
+import { useCart } from '../../../store/CartContext';
 
 export default function CartItem({ item, onRemove, onUpdateQuantity }) {
+  const { isRemovingFromCart } = useCart();
   const lineTotal = item.price * item.quantity;
+  const removing = isRemovingFromCart(item.id, item.size, item.color);
 
   return (
     <div className="flex gap-4 border-b border-neutral-200 py-5">
@@ -35,11 +38,19 @@ export default function CartItem({ item, onRemove, onUpdateQuantity }) {
             )}
           </div>
           <button
-            onClick={() => onRemove(item.id, item.size, item.color)}
-            className="p-1 text-neutral-400 transition-colors hover:text-accent"
+            onClick={() => {
+              if (removing) return;
+              onRemove(item.id, item.size, item.color);
+            }}
+            disabled={removing}
+            className="p-1 text-neutral-400 transition-colors hover:text-accent disabled:pointer-events-none disabled:opacity-50"
             aria-label={`Remove ${item.name} from cart`}
           >
-            <Trash2 size={16} />
+            {removing ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : (
+              <Trash2 size={16} />
+            )}
           </button>
         </div>
 

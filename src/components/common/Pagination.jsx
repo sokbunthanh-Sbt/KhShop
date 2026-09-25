@@ -21,16 +21,18 @@ export default function Pagination({ page, totalPages, onChange }) {
 
   return (
     <nav
-      className="mt-12 flex items-center justify-center gap-1"
+      className="mt-12 flex flex-wrap items-center justify-center gap-1"
       aria-label="Pagination"
     >
       <button
+        type="button"
         onClick={() => page > 1 && onChange(page - 1)}
         disabled={page <= 1}
-        className="flex h-10 w-10 items-center justify-center border border-neutral-300 text-neutral-600 transition-colors hover:border-black hover:text-black disabled:cursor-not-allowed disabled:opacity-40"
+        className="mr-2 flex h-10 items-center gap-1.5 border border-neutral-300 px-4 text-sm font-semibold text-neutral-600 transition-colors hover:border-black hover:text-black disabled:cursor-not-allowed disabled:opacity-40"
         aria-label="Previous page"
       >
-        <ChevronLeft size={18} />
+        <ChevronLeft size={16} />
+        Previous
       </button>
       {pages.map((p, i) =>
         p === '...' ? (
@@ -40,8 +42,10 @@ export default function Pagination({ page, totalPages, onChange }) {
         ) : (
           <button
             key={p}
+            type="button"
             onClick={() => onChange(p)}
             aria-current={p === page ? 'page' : undefined}
+            aria-label={`Page ${p}`}
             className={`flex h-10 w-10 items-center justify-center border text-sm transition-colors ${
               p === page
                 ? 'border-black bg-black text-white'
@@ -53,12 +57,14 @@ export default function Pagination({ page, totalPages, onChange }) {
         )
       )}
       <button
+        type="button"
         onClick={() => page < totalPages && onChange(page + 1)}
         disabled={page >= totalPages}
-        className="flex h-10 w-10 items-center justify-center border border-neutral-300 text-neutral-600 transition-colors hover:border-black hover:text-black disabled:cursor-not-allowed disabled:opacity-40"
+        className="ml-2 flex h-10 items-center gap-1.5 border border-neutral-300 px-4 text-sm font-semibold text-neutral-600 transition-colors hover:border-black hover:text-black disabled:cursor-not-allowed disabled:opacity-40"
         aria-label="Next page"
       >
-        <ChevronRight size={18} />
+        Next
+        <ChevronRight size={16} />
       </button>
     </nav>
   );

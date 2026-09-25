@@ -9,7 +9,11 @@ export default function ProductDetails({ product, selectedColor, onColorChange }
   const { addToCart, addingToCart } = useCart();
   const { isInWishlist, toggleWishlist, togglingWishlistId } = useWishlist();
 
-  const sizeOptions = product.sizes?.map((s) => s.name || s) || [];
+  // Size-less variants arrive with name/id null (their variant_id must be kept
+  // for the guest cart merge after login). Only real names drive the size UI.
+  const sizeOptions = (product.sizes || [])
+    .map((s) => (typeof s === 'string' ? s : s?.name))
+    .filter((n) => n != null);
   const hasSizes = sizeOptions.length > 0;
   const [selectedSize, setSelectedSize] = useState(hasSizes ? sizeOptions[0] : null);
   const [quantity, setQuantity] = useState(1);
@@ -20,6 +24,8 @@ export default function ProductDetails({ product, selectedColor, onColorChange }
   const discount = product.discount;
   const selectedColorName = selectedColor?.name || null;
   const selectedColorImage = selectedColor?.image || product.images?.[0];
+  // Size-less products: selectedSize is null and the variant's name is null too,
+  // so this match resolves the real variant_id instead of yielding null.
   const selectedSizeObj = selectedColor?.sizes?.find((s) => s.name === selectedSize);
   const selectedVariantStock = hasSizes ? (selectedSizeObj?.stock ?? 0) : product.stock;
   const isOutOfStock = selectedVariantStock === 0;

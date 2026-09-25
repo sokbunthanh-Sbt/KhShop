@@ -8,7 +8,10 @@ export default function ConfirmModal({
   title = 'Are you sure?',
   message = 'This action cannot be undone.',
   confirmLabel = 'Confirm',
+  cancelLabel = 'Cancel',
+  loadingLabel = 'Logging out...',
   loading = false,
+  destructive = false,
 }) {
   return (
     <Modal open={open} onClose={onClose} title={title} size="sm">
@@ -24,17 +27,21 @@ export default function ConfirmModal({
           disabled={loading}
           className="rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-50"
         >
-          Cancel
+          {cancelLabel}
         </button>
         <button
           onClick={onConfirm}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-lg bg-black px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
+          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+            destructive
+              ? 'bg-red-600 hover:bg-red-700'
+              : 'bg-black hover:bg-neutral-800'
+          }`}
         >
           {loading ? (
             <>
               <Loader2 size={16} className="animate-spin" />
-              Logging out...
+              {loadingLabel}
             </>
           ) : (
             confirmLabel

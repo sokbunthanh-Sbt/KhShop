@@ -6,7 +6,13 @@ export default function ProtectedRoute({ children }) {
   const { user, isInitialized } = useAuth();
   const location = useLocation();
 
-  if (!isInitialized) return <Loading full />;
+  if (!isInitialized) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white">
+        <Loading />
+      </div>
+    );
+  }
 
   if (!user) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;

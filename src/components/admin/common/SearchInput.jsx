@@ -1,10 +1,11 @@
 import { Search } from 'lucide-react';
 
-export default function SearchInput({ value, onChange, onCommit, placeholder = 'Search...', className = '' }) {
+export default function SearchInput({ id, value, onChange, onCommit, placeholder = 'Search...', className = '' }) {
   return (
     <div className={`relative flex-1 ${className}`}>
       <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
       <input
+        id={id}
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useParams, Link, NavLink, useLocation, useSearchParams } from 'react-router-dom';
+import { useParams, Link, NavLink, useSearchParams } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import ShopLayout from '../../../components/customer/product/ShopLayout';
 import CategoryBanner from '../../../components/customer/shop/CategoryBanner';
@@ -23,7 +23,6 @@ function buildBreadcrumb(group) {
 
 export default function MenuCategory() {
   const { menuSlug: urlMenuSlug } = useParams();
-  const location = useLocation();
   const [searchParams] = useSearchParams();
   const { rawMenus, menuLoading } = useMenus();
   const searchQuery = searchParams.get('search') || null;

@@ -4,7 +4,7 @@ import { formatPrice } from '../../../utils/formatPrice';
 import { colorCountText } from '../../../utils/colorCount';
 import { useWishlist } from '../../../store/WishlistContext';
 
-export default function ProductCard({ product, breadcrumbContext, onRemove }) {
+export default function ProductCard({ product, breadcrumbContext, onRemove, removing = false }) {
   const navigate = useNavigate();
   const { isInWishlist, toggleWishlist, togglingWishlistId } = useWishlist();
   const wished = isInWishlist(product.id);
@@ -58,12 +58,18 @@ export default function ProductCard({ product, breadcrumbContext, onRemove }) {
           <button
             onClick={(e) => {
               e.preventDefault();
+              if (removing) return;
               onRemove(product);
             }}
+            disabled={removing}
             aria-label={`Remove ${product.name}`}
-            className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 bg-white/90 backdrop-blur-sm text-neutral-600 transition-all duration-200 hover:scale-110 hover:border-accent hover:text-accent hover:shadow-md"
+            className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 bg-white/90 backdrop-blur-sm text-neutral-600 transition-all duration-200 hover:scale-110 hover:border-accent hover:text-accent hover:shadow-md disabled:pointer-events-none disabled:opacity-50"
           >
-            <Trash2 size={15} />
+            {removing ? (
+              <Loader2 size={15} className="animate-spin" />
+            ) : (
+              <Trash2 size={15} />
+            )}
           </button>
         )}
 

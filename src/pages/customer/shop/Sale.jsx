@@ -33,8 +33,6 @@ export default function Sale() {
     [saleMenu]
   );
 
-  const hasBackendSale = Boolean(saleMenu?.children?.length);
-
   const {
     draftFilters,
     draftSort,
@@ -48,14 +46,14 @@ export default function Sale() {
     setPage,
     buildRequestParams,
   } = useShopFilters({
-    menuSlug: hasBackendSale ? 'sale' : null,
+    menuSlug: saleMenu?.slug || null,
     search: searchQuery,
   });
 
   const params = useMemo(() => buildRequestParams(), [buildRequestParams]);
 
   const { products, loading, error, totalPages, totalCount } = useProducts('list', params);
-  const { filters: filterData } = useProductFilters(hasBackendSale ? { menuSlug: 'sale' } : {});
+  const { filters: filterData } = useProductFilters(saleMenu ? { menuSlug: saleMenu.slug } : {});
 
   return (
     <main>

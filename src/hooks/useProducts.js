@@ -2,12 +2,14 @@ import { useEffect, useState, useCallback } from 'react';
 import { productService } from '../services/productService';
 
 export function useProducts(source, params = {}) {
+  const paramsKey = JSON.stringify(params);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
+  const [settledKey, setSettledKey] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -18,16 +20,25 @@ export function useProducts(source, params = {}) {
       try {
         if (source === 'new') {
           const result = await productService.getNewArrivals();
-          if (active) setProducts(result);
+          if (active) {
+            setProducts(result);
+            setSettledKey(paramsKey);
+          }
         } else if (source === 'search') {
           const result = await productService.search(params.query || '');
-          if (active) setProducts(result);
+          if (active) {
+            setProducts(result);
+            setSettledKey(paramsKey);
+          }
         } else if (source === 'related') {
           const result = await productService.getRelated(
             params.product?.slug,
             params.categorySlug
           );
-          if (active) setProducts(result);
+          if (active) {
+            setProducts(result);
+            setSettledKey(paramsKey);
+          }
         } else {
           const result = await productService.getProducts(params);
           if (active) {
@@ -35,10 +46,14 @@ export function useProducts(source, params = {}) {
             setPage(result.page);
             setTotalPages(result.totalPages);
             setTotalCount(result.totalCount);
+            setSettledKey(paramsKey);
           }
         }
       } catch (err) {
-        if (active) setError(err.message || 'Failed to load products.');
+        if (active) {
+          setError(err.message || 'Failed to load products.');
+          setSettledKey(paramsKey);
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -49,9 +64,21 @@ export function useProducts(source, params = {}) {
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [source, JSON.stringify(params)]);
+  }, [source, paramsKey]);
 
-  return { products, loading, error, page, totalPages, totalCount };
+  // Treat as loading on the first render after page/filter/search params change,
+  // before the effect runs, so the previous query's products are never shown
+  // as if they belong to the new page.
+  const isLoading = loading || settledKey !== paramsKey;
+
+  return {
+    products: isLoading ? [] : products,
+    loading: isLoading,
+    error,
+    page,
+    totalPages,
+    totalCount,
+  };
 }
 
 export function useProduct(slug) {

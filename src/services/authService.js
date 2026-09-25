@@ -68,6 +68,15 @@ export const authService = {
     const { data } = await api.put('/v1/profile', payload);
     return data;
   },
+
+  async changePassword({ current_password, new_password, new_password_confirmation }) {
+    const { data } = await api.post('/v1/profile/change-password', {
+      current_password,
+      new_password,
+      new_password_confirmation,
+    });
+    return data;
+  },
 };
 
 export default authService;

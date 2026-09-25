@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../../store/AuthContext';
 import { useCart } from '../../../store/CartContext';
@@ -7,7 +7,7 @@ import { validateLogin } from '../../../utils/validation';
 import AuthLayout from '../../../components/common/AuthLayout';
 
 export default function Login() {
-  const { login, error, user } = useAuth();
+  const { login, error, user, rateLimited } = useAuth();
   const { syncAfterAuth: syncCart } = useCart();
   const { syncAfterAuth: syncWishlist } = useWishlist();
   const navigate = useNavigate();
@@ -17,25 +17,29 @@ export default function Login() {
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
+  const redirectedRef = useRef(false);
+
   useEffect(() => {
-    if (user) {
+    if (user && !redirectedRef.current) {
+      redirectedRef.current = true;
       navigate(redirectTo, { replace: true });
     }
-  }, [user, navigate, redirectTo]);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleChange = (name, value) =>
     setValues((v) => ({ ...v, [name]: value }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (rateLimited) return;
     const v = validateLogin(values);
     setErrors(v);
     if (Object.keys(v).length > 0) return;
     setSubmitting(true);
     try {
       await login({ email: values.email, password: values.password });
-      // Ensure cart and wishlist are synced before navigating away
       await Promise.all([syncCart(), syncWishlist()]);
+      redirectedRef.current = true;
       navigate(redirectTo, { replace: true });
     } catch {
       setSubmitting(false);
@@ -103,8 +107,12 @@ export default function Login() {
           Remember me
         </label>
 
-        <button type="submit" disabled={submitting} className="btn-primary w-full">
-          {submitting ? 'Signing in…' : 'Sign In'}
+        <button
+          type="submit"
+          disabled={submitting || rateLimited}
+          className="btn-primary w-full"
+        >
+          {submitting ? 'Signing in…' : rateLimited ? 'Too many attempts…' : 'Sign In'}
         </button>
       </form>
     </AuthLayout>

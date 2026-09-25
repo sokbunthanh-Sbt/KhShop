@@ -22,11 +22,18 @@ export default function WishlistItem({ wishlistItem, product }) {
   const handleAdd = async (e) => {
     e.preventDefault();
     if (addingToCart || isOutOfStock) return;
+    const firstColor = product.colors?.[0];
     const firstSize = product.sizes?.[0];
     const sizeName = typeof firstSize === 'string' ? firstSize : firstSize?.name;
+    // Resolve the variant so the guest cart keeps variant_id — required by the
+    // backend cart merge API after login.
+    const sizeObj =
+      firstColor?.sizes?.find((s) => s.name === sizeName) ||
+      (typeof firstSize === 'object' ? firstSize : null);
     await addToCart(product, {
+      variant_id: sizeObj?.variant_id || null,
       size: sizeName,
-      color: product.colors?.[0]?.name,
+      color: firstColor?.name,
       quantity: 1,
     });
   };

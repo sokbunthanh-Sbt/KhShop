@@ -15,7 +15,6 @@ export default function ShopLayout({
   filterData = null,
   draftFilters,
   draftSort,
-  appliedFilters,
   page,
   totalPages,
   totalCount,
@@ -38,6 +37,15 @@ export default function ShopLayout({
       }
     }
   }, [searchQuery]);
+
+  // Backend returned an empty page beyond the last one (e.g. page out of range
+  // after data changed). Reset once so the user sees the first real page.
+  useEffect(() => {
+    if (loading || error) return;
+    if (totalCount > 0 && totalPages >= 1 && page > totalPages) {
+      onPageChange(1);
+    }
+  }, [loading, error, totalCount, totalPages, page, onPageChange]);
 
   const handleApply = () => {
     onApplyFilters();
@@ -108,7 +116,7 @@ export default function ShopLayout({
             className="absolute inset-0 bg-black/50 animate-fade-in-overlay"
             onClick={() => setSidebarOpen(false)}
           />
-          <div className="absolute left-0 top-0 flex h-full w-[320px] max-w-[88vw] flex-col bg-white shadow-2xl animate-slide-in-left">
+          <div className="absolute right-0 top-0 flex h-full w-[320px] max-w-[88vw] flex-col bg-white shadow-2xl animate-slide-in-right">
             <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
               <h2 className="text-sm font-bold uppercase tracking-[0.15em]">Filters</h2>
               <button

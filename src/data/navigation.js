@@ -75,9 +75,7 @@ export const footerShopLinks = [
 
 export const footerHelpLinks = [
   { label: 'Contact', path: '/contact' },
-  { label: 'Shipping', path: '/shipping' },
   { label: 'Returns', path: '/returns' },
-  { label: 'FAQ', path: '/faq' },
   { label: 'Size Guide', path: '/size-guide' },
 ];
 

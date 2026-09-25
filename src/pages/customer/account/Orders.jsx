@@ -37,6 +37,14 @@ function normalizeStatus(status) {
   return (status || '').toLowerCase();
 }
 
+// Cancelled KHQR order that never received payment → payment window expired.
+function isKhqrPaymentExpired(order) {
+  if (normalizeStatus(order.status) !== 'cancelled') return false;
+  if (normalizeStatus(order.payment_status) === 'paid') return false;
+  const payments = Array.isArray(order.payments) ? order.payments : [];
+  return payments.some((p) => p.method === 'bakong');
+}
+
 export default function Orders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -229,6 +237,11 @@ export default function Orders() {
                       </td>
                       <td className="px-8 py-5">
                         <OrderStatusBadge status={order.status} />
+                        {isKhqrPaymentExpired(order) && (
+                          <p className="mt-1 text-xs font-medium text-amber-600">
+                            Payment expired
+                          </p>
+                        )}
                       </td>
                       <td className="px-8 py-5 text-right text-base font-bold text-neutral-900">
                         {formatPrice(order.total_amount)}
@@ -263,6 +276,11 @@ export default function Orders() {
                         </span>
                         <OrderStatusBadge status={order.status} />
                       </div>
+                      {isKhqrPaymentExpired(order) && (
+                        <p className="mt-1 text-xs font-medium text-amber-600">
+                          Payment expired
+                        </p>
+                      )}
                       <p className="mt-1.5 text-sm text-neutral-500">
                         {formatDate(order.created_at)}
                       </p>

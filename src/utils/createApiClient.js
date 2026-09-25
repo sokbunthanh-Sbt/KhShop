@@ -24,7 +24,10 @@ export function createApiClient(baseURL) {
     (error) => {
       if (error.response && error.response.status === 401) {
         storage.remove('token');
-        if (error.config?.url !== '/v1/auth/login') {
+        const url = error.config?.url || '';
+        // Intentional login/logout must not trigger the session-expired redirect
+        const isAuthAction = url.includes('/v1/auth/login') || url.includes('/v1/auth/logout');
+        if (!isAuthAction) {
           window.dispatchEvent(new CustomEvent('auth:401'));
         }
       }

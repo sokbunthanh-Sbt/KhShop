@@ -18,7 +18,11 @@ function Auth401Handler() {
   const location = useLocation();
   useEffect(() => {
     const handler = () => {
-      navigate('/login', { replace: true, state: { from: location.pathname } });
+      const isAdminPath =
+        location.pathname.startsWith('/admin') ||
+        location.pathname === '/admin/login';
+      const target = isAdminPath ? '/admin/login' : '/login';
+      navigate(target, { replace: true, state: { from: location.pathname } });
     };
     window.addEventListener('auth:401', handler);
     return () => window.removeEventListener('auth:401', handler);

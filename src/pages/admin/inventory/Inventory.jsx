@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { Search } from 'lucide-react';
+import { Search, Package, Boxes, DollarSign } from 'lucide-react';
 import SearchInput from '../../../components/admin/common/SearchInput';
 import StatusBadge from '../../../components/admin/common/StatusBadge';
 import Modal from '../../../components/common/Modal';
@@ -9,6 +9,7 @@ import Toast from '../../../components/admin/common/Toast';
 import Pagination from '../../../components/common/Pagination';
 import useToast from '../../../hooks/useToast';
 import { useInventory } from '../../../hooks/useInventory';
+import { formatPrice } from '../../../utils/formatPrice';
 
 const STATUS_FILTERS = [
   { key: 'all', label: 'All' },
@@ -17,12 +18,43 @@ const STATUS_FILTERS = [
   { key: 'out_of_stock', label: 'Out of Stock' },
 ];
 
+function SummaryCard({ icon, label, value, theme }) {
+  const themes = {
+    blue: 'bg-blue-100 text-blue-600 border-l-blue-500',
+    amber: 'bg-amber-100 text-amber-600 border-l-amber-500',
+    emerald: 'bg-emerald-100 text-emerald-600 border-l-emerald-500',
+  };
+  const t = themes[theme] || themes.blue;
+  const [iconBg, iconText, borderL] = t.split(' ');
+  const CardIcon = icon;
+
+  return (
+    <div className={`rounded-xl border border-admin-border border-l-[3px] ${borderL} bg-admin-card p-5 shadow-sm`}>
+      <div className="flex items-center gap-3">
+        <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${iconBg}`}>
+          <CardIcon size={20} className={iconText} />
+        </div>
+        <div>
+          <p className="text-xs font-medium uppercase tracking-wider text-slate-500">{label}</p>
+          <p className="mt-0.5 text-xl font-bold text-slate-900">{value}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function formatCost(costPrice) {
+  if (costPrice === null || costPrice === undefined) return '—';
+  return formatPrice(costPrice);
+}
+
 export default function Inventory() {
   const {
     items,
     loading,
     error,
     pagination,
+    summary,
     filters,
     goToPage,
     changePerPage,
@@ -98,6 +130,27 @@ export default function Inventory() {
         </p>
       </div>
 
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <SummaryCard
+          icon={Package}
+          label="Total Variants"
+          value={Number(summary.total_variants || 0).toLocaleString()}
+          theme="blue"
+        />
+        <SummaryCard
+          icon={Boxes}
+          label="Total Units"
+          value={Number(summary.total_units || 0).toLocaleString()}
+          theme="amber"
+        />
+        <SummaryCard
+          icon={DollarSign}
+          label="Total Inventory Value"
+          value={formatPrice(summary.total_inventory_value || 0)}
+          theme="emerald"
+        />
+      </div>
+
       <div className="flex flex-col gap-3 rounded-lg border border-admin-border bg-admin-card p-3 shadow-sm sm:flex-row sm:items-center">
         <div className="flex flex-1 items-center gap-2">
           <SearchInput
@@ -130,20 +183,21 @@ export default function Inventory() {
           <table className="w-full text-left">
             <thead>
               <tr className="border-b-2 border-admin-border bg-admin-table-header">
-                <th className="px-5 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">Product</th>
-                <th className="px-5 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">SKU</th>
-                <th className="px-5 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">Category</th>
-                <th className="px-5 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">Color</th>
-                <th className="px-5 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">Size</th>
-                <th className="px-5 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">Stock</th>
-                <th className="px-5 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">Status</th>
-                <th className="px-5 py-3 text-right text-xs font-bold uppercase tracking-wider text-slate-500">Action</th>
+                <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">Product</th>
+                <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">SKU</th>
+                <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">Variant</th>
+                <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider text-slate-500">Cost Price</th>
+                <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider text-slate-500">Selling Price</th>
+                <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider text-slate-500">Stock</th>
+                <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider text-slate-500">Inventory Value</th>
+                <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">Status</th>
+                <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider text-slate-500">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-admin-border-subtle">
               {items.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-5 py-14 text-center">
+                  <td colSpan={9} className="px-5 py-14 text-center">
                     <p className="font-medium text-neutral-700">No inventory items found</p>
                     <p className="text-sm text-neutral-400">Try adjusting your search or filters.</p>
                   </td>
@@ -151,14 +205,24 @@ export default function Inventory() {
               ) : (
                 items.map((i) => (
                   <tr key={i.id} className="transition-colors hover:bg-admin-primary-light/20">
-                    <td className="px-5 py-3.5 text-sm font-medium text-slate-900">{i.product}</td>
-                    <td className="px-5 py-3.5 text-sm text-slate-500 font-mono">{i.sku}</td>
-                    <td className="px-5 py-3.5 text-sm text-slate-600">{i.category}</td>
-                    <td className="px-5 py-3.5 text-sm text-slate-600">{i.color}</td>
-                    <td className="px-5 py-3.5 text-sm text-slate-600">{i.size}</td>
-                    <td className="px-5 py-3.5 text-sm font-semibold text-slate-900">{i.stock}</td>
-                    <td className="px-5 py-3.5"><StatusBadge status={i.status} /></td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-4 py-3.5 text-sm font-medium text-slate-900">
+                      {i.product}
+                      <span className="mt-0.5 block text-xs font-normal text-slate-400">{i.category}</span>
+                    </td>
+                    <td className="px-4 py-3.5 text-sm text-slate-500 font-mono">{i.sku}</td>
+                    <td className="px-4 py-3.5 text-sm text-slate-600">
+                      {[i.color, i.size].filter(Boolean).join(' / ') || '—'}
+                    </td>
+                    <td className="px-4 py-3.5 text-right text-sm text-slate-700">{formatCost(i.cost_price)}</td>
+                    <td className="px-4 py-3.5 text-right text-sm font-medium text-slate-900">
+                      {formatPrice(i.selling_price)}
+                    </td>
+                    <td className="px-4 py-3.5 text-right text-sm font-semibold text-slate-900">{i.stock}</td>
+                    <td className="px-4 py-3.5 text-right text-sm font-semibold text-slate-900">
+                      {formatCost(i.inventory_value)}
+                    </td>
+                    <td className="px-4 py-3.5"><StatusBadge status={i.status} /></td>
+                    <td className="px-4 py-3.5">
                       <div className="flex justify-end">
                         <AdminButton variant="secondary" size="sm" onClick={() => setAdjustTarget(i)}>
                           Adjust
@@ -185,9 +249,16 @@ export default function Inventory() {
                   <p className="text-sm font-semibold text-slate-900">{i.product}</p>
                   <StatusBadge status={i.status} />
                 </div>
-                <p className="text-xs text-slate-400">{i.sku} &middot; {i.category} &middot; {i.color} &middot; {i.size}</p>
-                <div className="mt-2 flex items-center justify-between text-sm">
-                  <span className="text-slate-600">{i.stock} in stock</span>
+                <p className="text-xs text-slate-400">
+                  {i.sku} &middot; {[i.color, i.size].filter(Boolean).join(' / ') || '—'}
+                </p>
+                <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
+                  <span className="text-slate-500">Cost: <span className="text-slate-800">{formatCost(i.cost_price)}</span></span>
+                  <span className="text-slate-500">Sell: <span className="text-slate-800">{formatPrice(i.selling_price)}</span></span>
+                  <span className="text-slate-500">Stock: <span className="font-semibold text-slate-900">{i.stock}</span></span>
+                  <span className="text-slate-500">Value: <span className="font-semibold text-slate-900">{formatCost(i.inventory_value)}</span></span>
+                </div>
+                <div className="mt-2 flex justify-end">
                   <AdminButton variant="secondary" size="sm" onClick={() => setAdjustTarget(i)}>
                     Adjust
                   </AdminButton>
@@ -198,14 +269,18 @@ export default function Inventory() {
         </div>
       </div>
 
-      {pagination.lastPage > 1 && (
-        <div className="flex items-center justify-between rounded-xl border border-admin-border bg-admin-card px-5 py-3 shadow-sm">
+      <div className="flex flex-col gap-3 rounded-xl border border-admin-border bg-admin-card px-5 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-slate-500">
+          Showing {pagination.from}&ndash;{pagination.to} of {pagination.total} variants
+        </p>
+        <div className="flex items-center gap-4">
           <div className="flex items-center gap-2 text-sm text-slate-500">
             <span>Show</span>
             <select
               value={pagination.perPage}
               onChange={handlePerPageChange}
-              className="rounded border border-gray-300 bg-admin-card-elevated px-2 py-1 text-sm text-slate-700 outline-none focus:border-[#25A9EB]"
+              disabled={loading}
+              className="rounded border border-gray-300 bg-admin-card-elevated px-2 py-1 text-sm text-slate-700 outline-none focus:border-[#25A9EB] disabled:opacity-50"
             >
               <option value={10}>10</option>
               <option value={15}>15</option>
@@ -216,7 +291,7 @@ export default function Inventory() {
           </div>
           <Pagination page={pagination.currentPage} totalPages={pagination.lastPage} onChange={goToPage} />
         </div>
-      )}
+      </div>
 
       <Modal open={!!adjustTarget} onClose={() => setAdjustTarget(null)} title={`Adjust Stock: ${adjustTarget?.product || ''}`}>
         <div className="space-y-4">
@@ -226,6 +301,8 @@ export default function Inventory() {
               <div><span className="text-slate-500">Current Stock:</span> <span className="font-semibold text-slate-900">{adjustTarget?.stock}</span></div>
               <div><span className="text-slate-500">Color:</span> <span className="text-slate-700">{adjustTarget?.color}</span></div>
               <div><span className="text-slate-500">Size:</span> <span className="text-slate-700">{adjustTarget?.size}</span></div>
+              <div><span className="text-slate-500">Cost:</span> <span className="text-slate-700">{formatCost(adjustTarget?.cost_price)}</span></div>
+              <div><span className="text-slate-500">Inventory Value:</span> <span className="font-semibold text-slate-900">{formatCost(adjustTarget?.inventory_value)}</span></div>
             </div>
           </div>
           <div>

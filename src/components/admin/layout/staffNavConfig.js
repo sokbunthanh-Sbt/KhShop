@@ -1,11 +1,12 @@
 import {
   LayoutDashboard,
   Package,
+  Tags,
+  Truck,
+  Warehouse,
   ShoppingCart,
   Users,
-  BarChart3,
-  PieChart,
-  UserRound,
+  Image,
   UserCircle,
 } from 'lucide-react';
 
@@ -13,13 +14,24 @@ export const staffNavGroups = [
   {
     label: 'Main',
     hideLabel: true,
-    items: [{ label: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard, end: true }],
+    items: [
+      { label: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard, end: true },
+    ],
   },
   {
     label: 'Catalog',
     expandable: true,
     items: [
       { label: 'Products', path: '/admin/products', icon: Package },
+      { label: 'Categories', path: '/admin/categories', icon: Tags },
+      { label: 'Suppliers', path: '/admin/suppliers', icon: Truck },
+    ],
+  },
+  {
+    label: 'Inventory',
+    expandable: true,
+    items: [
+      { label: 'Inventory', path: '/admin/inventory', icon: Warehouse },
     ],
   },
   {
@@ -31,12 +43,10 @@ export const staffNavGroups = [
     ],
   },
   {
-    label: 'Reports',
+    label: 'Store',
     expandable: true,
     items: [
-      { label: 'Sales Report', path: '/admin/reports/sales', icon: BarChart3, end: true },
-      { label: 'Product Report', path: '/admin/reports/products', icon: PieChart, end: true },
-      { label: 'Customer Report', path: '/admin/reports/customers', icon: UserRound, end: true },
+      { label: 'Banners', path: '/admin/store/banners', icon: Image, end: true },
     ],
   },
   {

@@ -6,7 +6,13 @@ export default function AdminRoute({ children }) {
   const { user, isStaffOrAdmin, isInitialized } = useAuth();
   const location = useLocation();
 
-  if (!isInitialized) return <Loading full />;
+  if (!isInitialized) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white">
+        <Loading />
+      </div>
+    );
+  }
 
   if (!user || !isStaffOrAdmin) {
     return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />;

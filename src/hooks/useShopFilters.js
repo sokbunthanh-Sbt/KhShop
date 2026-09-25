@@ -20,6 +20,7 @@ export default function useShopFilters({
   const [page, setPage] = useState(1);
 
   const slugContextRef = useRef(`${menuSlug ?? ''}|${categorySlug ?? ''}`);
+  const searchRef = useRef(search);
 
   useEffect(() => {
     const key = `${menuSlug ?? ''}|${categorySlug ?? ''}`;
@@ -32,6 +33,14 @@ export default function useShopFilters({
       setPage(1);
     }
   }, [menuSlug, categorySlug]);
+
+  // Search is independent of menu/category context — only reset the page.
+  useEffect(() => {
+    if (searchRef.current !== search) {
+      searchRef.current = search;
+      setPage(1);
+    }
+  }, [search]);
 
   const changeDraftFilter = useCallback((patch) => {
     setDraftFilters((prev) => ({ ...prev, ...patch }));
@@ -70,7 +79,8 @@ export default function useShopFilters({
       if (appliedFilters.price.max < 200) params.max_price = appliedFilters.price.max;
     }
     if (appliedSort) params.sort = appliedSort;
-    if (page > 1) params.page = page;
+    params.page = page;
+    params.per_page = 8;
     return params;
   }, [menuSlug, categorySlug, search, appliedFilters, appliedSort, page]);
 

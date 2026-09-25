@@ -27,49 +27,66 @@ export function findCategoryBySlug(menus, groupSlug, categorySlug) {
   return { name: child.name, slug: child.slug, image_path: child.image_path || null };
 }
 
+// Single-flight cache: one network request at most; reuse result across mounts/StrictMode
+let menuCache = null;
+let menuInFlight = null;
+
 export const menuService = {
   async getMenu() {
-    const { data } = await api.get('/v1/category/menu');
-    const rawMenus = data?.data?.menus || [];
+    if (menuCache) return menuCache;
+    if (menuInFlight) return menuInFlight;
 
-    const apiNav = rawMenus.map((menu) => ({
-      name: menu.name,
-      slug: menu.slug,
-      path: `/products/${menu.slug}`,
-      featureTitle: `Shop ${menu.name}`,
-      categories: menu.slug === 'sale'
-        ? []
-        : (menu.children || []).map((child) => ({
-            name: child.name,
-            path: buildCategoryPath(menu.slug, child.slug),
-          })),
-    }));
+    menuInFlight = (async () => {
+      const { data } = await api.get('/v1/category/menu');
+      const rawMenus = data?.data?.menus || [];
 
-    // Remove Sale children from rawMenus so MenuCategory page won't show subcategory grid
-    const saleRaw = rawMenus.find((m) => m.slug === 'sale');
-    if (saleRaw) {
-      saleRaw.children = [];
+      const apiNav = rawMenus.map((menu) => ({
+        name: menu.name,
+        slug: menu.slug,
+        path: `/products/${menu.slug}`,
+        featureTitle: `Shop ${menu.name}`,
+        categories: menu.slug === 'sale'
+          ? []
+          : (menu.children || []).map((child) => ({
+              name: child.name,
+              path: buildCategoryPath(menu.slug, child.slug),
+            })),
+      }));
+
+      // Remove Sale children from rawMenus so MenuCategory page won't show subcategory grid
+      const saleRaw = rawMenus.find((m) => m.slug === 'sale');
+      if (saleRaw) {
+        saleRaw.children = [];
+      }
+
+      const hasSale = apiNav.some((m) => m.slug === 'sale');
+      if (!hasSale) {
+        apiNav.push({
+          name: 'Sale',
+          slug: 'sale',
+          path: '/products/sale',
+          featureTitle: 'Shop Sale',
+          isSale: true,
+          categories: [],
+        });
+        rawMenus.push({
+          name: 'Sale',
+          slug: 'sale',
+          banner: null,
+          children: [],
+        });
+      }
+
+      const result = { navigation: apiNav, rawMenus };
+      menuCache = result;
+      return result;
+    })();
+
+    try {
+      return await menuInFlight;
+    } finally {
+      menuInFlight = null;
     }
-
-    const hasSale = apiNav.some((m) => m.slug === 'sale');
-    if (!hasSale) {
-      apiNav.push({
-        name: 'Sale',
-        slug: 'sale',
-        path: '/products/sale',
-        featureTitle: 'Shop Sale',
-        isSale: true,
-        categories: [],
-      });
-      rawMenus.push({
-        name: 'Sale',
-        slug: 'sale',
-        banner: null,
-        children: [],
-      });
-    }
-
-    return { navigation: apiNav, rawMenus };
   },
 };
 

@@ -101,7 +101,7 @@ export default function ProductForm({ initial = {}, onSubmit, onCancel, submitLa
       productService.getSizes({ per_page: 100 }).catch(() => ({ items: [] })),
       productService.getBrands({ per_page: 100 }).catch(() => ({ items: [] })),
       productService.getCategories({ per_page: 100 }).catch(() => ({ items: [] })),
-      supplierService.getAll().catch(() => []),
+      supplierService.getAll({ per_page: 1000 }).catch(() => ({ items: [] })),
     ]).then(([c, s, b, cat, sup]) => {
       setColors(c.items || c || []);
       setSizes(s.items || s || []);
@@ -609,7 +609,7 @@ export default function ProductForm({ initial = {}, onSubmit, onCancel, submitLa
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b-2 border-admin-border text-left text-xs font-semibold uppercase tracking-wider text-neutral-500">
-                    {!editMode && <th className="px-4 py-3">Image</th>}
+                    <th className="px-4 py-3">Image</th>
                     <th className="px-4 py-3">Color</th>
                     <th className="px-4 py-3">Size</th>
                     <th className="px-4 py-3">SKU *</th>
@@ -622,7 +622,6 @@ export default function ProductForm({ initial = {}, onSubmit, onCancel, submitLa
                 <tbody className="divide-y divide-admin-border-subtle">
                   {variants.map((v, i) => (
                     <tr key={v.id} className="transition-colors hover:bg-admin-primary-light/20">
-                      {!editMode && (
                       <td className="px-4 py-2.5">
                         <VariantImageUpload
                           imageUrl={v.image}
@@ -638,7 +637,6 @@ export default function ProductForm({ initial = {}, onSubmit, onCancel, submitLa
                           }}
                         />
                       </td>
-                      )}
                       <td className="px-4 py-2.5">
                         <select
                           value={v.color}
@@ -736,7 +734,6 @@ export default function ProductForm({ initial = {}, onSubmit, onCancel, submitLa
                     </div>
                   </div>
 
-                  {!editMode && (
                   <div className="mb-3">
                     <VariantImageUpload
                       imageUrl={v.image}
@@ -752,7 +749,6 @@ export default function ProductForm({ initial = {}, onSubmit, onCancel, submitLa
                       }}
                     />
                   </div>
-                  )}
 
                   <div className="grid grid-cols-2 gap-2.5">
                     <div>

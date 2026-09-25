@@ -31,6 +31,10 @@ export default function AddProduct() {
       const response = err.response;
       if (response?.status === 422 && response?.data?.errors) {
         setErrors(response.data.errors);
+      } else {
+        setErrors({
+          form: [response?.data?.message || 'Create failed. Please try again.'],
+        });
       }
     } finally {
       setSubmitting(false);

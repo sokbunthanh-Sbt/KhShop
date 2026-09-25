@@ -10,10 +10,13 @@ import SearchInput from '../../../components/admin/common/SearchInput';
 import useToast from '../../../hooks/useToast';
 import AdminLoading from '../../../components/common/Loading';
 import { bannerService } from '../../../services/admin/bannerService';
+import { useAdminAuth } from '../../../hooks/useAdminAuth';
 
 export default function Banners() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { admin } = useAdminAuth();
+  const role = admin?.role;
   const [banners, setBanners] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -147,10 +150,10 @@ export default function Banners() {
                     </td>
                     <td className="px-5 py-3.5">
                       <div className="flex items-center justify-end gap-1.5">
-                        <AdminActionButtons
-                          onEdit={() => navigate(`/admin/store/banners/${b.id}/edit`)}
-                          onDelete={() => setDeleteTarget(b)}
-                        />
+                      <AdminActionButtons
+                        onEdit={() => navigate(`/admin/store/banners/${b.id}/edit`)}
+                        onDelete={role !== 'staff' ? () => setDeleteTarget(b) : undefined}
+                      />
                       </div>
                     </td>
                   </tr>
@@ -185,7 +188,7 @@ export default function Banners() {
                   <div className="flex items-center gap-1.5">
                     <AdminActionButtons
                       onEdit={() => navigate(`/admin/store/banners/${b.id}/edit`)}
-                      onDelete={() => setDeleteTarget(b)}
+                      onDelete={role !== 'staff' ? () => setDeleteTarget(b) : undefined}
                     />
                   </div>
                 </div>

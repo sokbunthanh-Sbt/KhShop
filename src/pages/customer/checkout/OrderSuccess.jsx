@@ -1,6 +1,6 @@
 ﻿import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { CheckCircle2, Package } from 'lucide-react';
+import { useParams, useLocation } from 'react-router-dom';
+import { CheckCircle2, Package, AlertTriangle } from 'lucide-react';
 import { orderService } from '../../../services/orderService';
 import { formatPrice } from '../../../utils/formatPrice';
 import { formatDate } from '../../../utils/formatDate';
@@ -10,6 +10,8 @@ import Loading from '../../../components/common/Loading';
 
 export default function OrderSuccess() {
   const { id } = useParams();
+  const location = useLocation();
+  const paymentError = location.state?.paymentError || null;
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -64,6 +66,13 @@ export default function OrderSuccess() {
         <p className="mt-3 max-w-md text-sm text-neutral-500 sm:text-base">
           Your order has been placed successfully.
         </p>
+
+        {paymentError && (
+          <div className="mt-4 flex items-center gap-2 border border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-700">
+            <AlertTriangle size={16} className="shrink-0" />
+            <span>{paymentError}</span>
+          </div>
+        )}
 
         <div className="mt-10 border border-neutral-200 bg-neutral-50 px-10 py-8">
           <p className="text-xs font-semibold uppercase tracking-widest text-neutral-500">

@@ -9,32 +9,33 @@ const DROPDOWN_PANEL =
   'absolute left-0 top-full z-30 mt-2 min-w-64 space-y-2 border border-neutral-200 bg-white p-5 shadow-2xl';
 
 export default function ProductFilter({ facets, filters, onChange, onReset, onApply }) {
+  const safeFacets = facets || { sizes: [], colors: [], brands: [], price: null };
   return (
     <div className="space-y-8">
       <Facet
         title="Size"
         type="checkbox"
-        options={facets.sizes}
+        options={safeFacets.sizes}
         value={filters.sizes}
         onChange={(v) => onChange({ sizes: v })}
       />
       <Facet
         title="Color"
         type="color"
-        options={facets.colors}
+        options={safeFacets.colors}
         value={filters.colors}
         onChange={(v) => onChange({ colors: v })}
       />
       <PriceFacet
-        min={facets.price?.min || 0}
-        max={facets.price?.max || 200}
+        min={safeFacets.price?.min || 0}
+        max={safeFacets.price?.max || 200}
         value={filters.price}
         onChange={(v) => onChange({ price: v })}
       />
       <Facet
         title="Brand"
         type="checkbox"
-        options={facets.brands}
+        options={safeFacets.brands}
         value={filters.brands}
         onChange={(v) => onChange({ brands: v })}
       />

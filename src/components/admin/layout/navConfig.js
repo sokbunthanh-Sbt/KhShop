@@ -13,13 +13,16 @@ import {
   Shield,
   Truck,
   UserCircle,
+  TrendingUp,
 } from 'lucide-react';
 
 export const navGroups = [
   {
     label: 'Main',
     hideLabel: true,
-    items: [{ label: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard, end: true }],
+    items: [
+      { label: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard, end: true },
+    ],
   },
   {
     label: 'Catalog',
@@ -52,6 +55,7 @@ export const navGroups = [
       { label: 'Sales Report', path: '/admin/reports/sales', icon: BarChart3, end: true },
       { label: 'Product Report', path: '/admin/reports/products', icon: PieChart, end: true },
       { label: 'Customer Report', path: '/admin/reports/customers', icon: UserRound, end: true },
+      { label: 'Profit & Loss', path: '/admin/reports/profit-loss', icon: TrendingUp, end: true },
     ],
   },
   {

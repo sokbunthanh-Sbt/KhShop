@@ -6,12 +6,14 @@ import RecentOrders from '../../components/admin/dashboard/RecentOrders';
 import TopProducts from '../../components/admin/dashboard/TopProducts';
 import LowStockProducts from '../../components/admin/dashboard/LowStockProducts';
 import { dashboardService } from '../../services/admin/dashboardService';
+import { useAdminAuth } from '../../hooks/useAdminAuth';
 import { formatPrice } from '../../utils/formatPrice';
 import AdminLoading from '../../components/common/Loading';
 
 export default function Dashboard() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const { admin } = useAdminAuth();
 
   useEffect(() => {
     let mounted = true;
@@ -33,6 +35,8 @@ export default function Dashboard() {
   const recentOrders = data?.recent_orders ?? [];
   const topProducts = data?.top_products ?? [];
   const lowStock = data?.low_stock ?? [];
+  const roleLabel =
+    admin?.role === 'staff' ? 'Staff' : admin?.role === 'superAdmin' ? 'Super Admin' : 'Admin';
 
   return (
     <div className="space-y-6">
@@ -40,7 +44,7 @@ export default function Dashboard() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
-          <p className="mt-1 text-sm text-slate-500">Welcome back, Admin</p>
+          <p className="mt-1 text-sm text-slate-500">Welcome back, {roleLabel}</p>
         </div>
       </div>
 

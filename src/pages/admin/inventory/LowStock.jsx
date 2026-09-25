@@ -154,11 +154,12 @@ export default function LowStock() {
         </div>
       </div>
 
-      {pagination.lastPage > 1 && (
-        <div className="flex items-center justify-end rounded-xl border border-admin-border bg-admin-card px-5 py-3 shadow-sm">
-          <Pagination page={pagination.currentPage} totalPages={pagination.lastPage} onChange={goToPage} />
-        </div>
-      )}
+      <div className="flex flex-col gap-3 rounded-xl border border-admin-border bg-admin-card px-5 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-slate-500">
+          Showing {pagination.from}&ndash;{pagination.to} of {pagination.total} variants
+        </p>
+        <Pagination page={pagination.currentPage} totalPages={pagination.lastPage} onChange={goToPage} />
+      </div>
     </div>
   );
 }

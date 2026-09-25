@@ -1,6 +1,6 @@
 ﻿import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ChevronRight, AlertCircle, Loader2 } from 'lucide-react';
+import { ChevronRight, AlertCircle } from 'lucide-react';
 import AccountLayout from './AccountLayout';
 import BackButton from '../../../components/common/BackButton';
 import { orderService } from '../../../services/orderService';
@@ -9,6 +9,9 @@ import { formatPrice } from '../../../utils/formatPrice';
 import { formatDate } from '../../../utils/formatDate';
 import Loading from '../../../components/common/Loading';
 import NotFound from '../error/NotFound';
+import Toast from '../../../components/admin/common/Toast';
+import useToast from '../../../hooks/useToast';
+import ConfirmModal from '../../../components/common/ConfirmModal';
 
 const PLACEHOLDER = '/images/placeholder.svg';
 
@@ -62,6 +65,8 @@ export default function OrderDetail() {
   const [error, setError] = useState(null);
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const { toasts, show: showToast, remove } = useToast();
 
   const fetchOrder = async () => {
     setLoading(true);
@@ -81,18 +86,23 @@ export default function OrderDetail() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  const handleCancel = async () => {
-    if (!window.confirm('Are you sure you want to cancel this order?')) return;
+  const handleConfirmCancel = async () => {
+    if (cancelling) return; // guard: never send a duplicate PATCH
     setCancelling(true);
     setCancelError(null);
     try {
       await orderService.cancelOrder(id);
-      await fetchOrder();
     } catch (err) {
-      setCancelError(err?.response?.data?.message || 'Failed to cancel order.');
-    } finally {
+      const msg = err?.response?.data?.message || 'Failed to cancel order.';
+      setCancelError(msg);
+      showToast(msg);
       setCancelling(false);
+      return; // keep the modal open so the customer can retry
     }
+    setCancelling(false);
+    setConfirmOpen(false);
+    await fetchOrder();
+    showToast('Order cancelled successfully.');
   };
 
   if (loading) {
@@ -126,7 +136,20 @@ export default function OrderDetail() {
   if (!order) return <NotFound />;
 
   const items = getOrderItems(order);
-  const canCancel = normalizeStatus(order.status) === 'pending';
+  const orderPayments = Array.isArray(order.payments) ? order.payments : [];
+  // KHQR orders carry a Bakong payment record; COD orders have none.
+  const isKhqrOrder = orderPayments.some((p) => p.method === 'bakong');
+  const isPaid = normalizeStatus(order.payment_status) === 'paid';
+  const isCancelled = normalizeStatus(order.status) === 'cancelled';
+  const khqrPaymentExpired =
+    isKhqrOrder &&
+    isCancelled &&
+    !isPaid &&
+    orderPayments.some((p) => p.method === 'bakong' && p.status !== 'completed');
+  // Business rule: KHQR orders are never manually cancellable — the backend
+  // auto-cancels them (and restores stock) when the payment window expires.
+  const canCancel =
+    normalizeStatus(order.status) === 'pending' && !isKhqrOrder && !isPaid;
 
   return (
     <AccountLayout>
@@ -158,6 +181,34 @@ export default function OrderDetail() {
         <div className="mt-4 flex items-start gap-3 border border-red-200 bg-red-50 px-6 py-5">
           <AlertCircle size={20} className="mt-0.5 shrink-0 text-red-500" />
           <p className="text-sm text-red-700">{cancelError}</p>
+        </div>
+      )}
+
+      {/* KHQR pending — waiting for payment, no manual cancellation */}
+      {isKhqrOrder && normalizeStatus(order.status) === 'pending' && !isPaid && (
+        <div className="mt-4 border border-amber-200 bg-amber-50 px-6 py-5">
+          <p className="text-sm font-semibold text-amber-800">
+            Payment Pending — Waiting for KHQR payment
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-amber-700">
+            This KHQR payment order cannot be cancelled manually. If payment is
+            not completed before the payment timer expires, the order is
+            cancelled automatically and the stock is released.
+          </p>
+        </div>
+      )}
+
+      {/* KHQR auto-cancelled because the payment window expired */}
+      {khqrPaymentExpired && (
+        <div className="mt-4 border border-neutral-200 bg-neutral-50 px-6 py-5">
+          <p className="text-sm font-semibold text-neutral-800">
+            Payment expired
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-neutral-600">
+            This order was cancelled automatically because the KHQR payment was
+            not completed before the payment timer expired. No payment was
+            received.
+          </p>
         </div>
       )}
 
@@ -271,34 +322,42 @@ export default function OrderDetail() {
         </div>
       </div>
 
-      {/* Cancel */}
+      {/* Cancel — opens the confirmation modal; the API call happens only on confirm */}
       {canCancel && (
         <div className="mt-6">
           <button
-            onClick={handleCancel}
+            onClick={() => setConfirmOpen(true)}
             disabled={cancelling}
             className="inline-flex items-center gap-2 border border-red-300 px-6 py-3 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:pointer-events-none disabled:opacity-50"
           >
-            {cancelling ? (
-              <>
-                <Loader2 size={16} className="animate-spin" />
-                Cancelling…
-              </>
-            ) : (
-              'Cancel Order'
-            )}
+            Cancel Order
           </button>
+
+          <ConfirmModal
+            open={confirmOpen}
+            onClose={() => { if (!cancelling) setConfirmOpen(false); }}
+            onConfirm={handleConfirmCancel}
+            title="Cancel this order?"
+            message="Are you sure you want to cancel this order? This action cannot be undone."
+            cancelLabel="Keep Order"
+            confirmLabel="Yes, Cancel Order"
+            loadingLabel="Cancelling..."
+            loading={cancelling}
+            destructive
+          />
         </div>
       )}
 
       <div className="mt-8">
         <Link
           to="/account/orders"
-          className="text-xs font-bold uppercase tracking-widest text-neutral-900 hover:text-neutral-500"
+          className="text-xs font-bold uppercase tracking-widest text-neutral-900 hover:text-accent"
         >
           ← Back to Orders
         </Link>
       </div>
+
+      <Toast toasts={toasts} onRemove={remove} />
     </AccountLayout>
   );
 }

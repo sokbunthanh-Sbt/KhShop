@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Menu, Bell, ChevronDown, LogOut, Settings, User, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Menu, ChevronDown, LogOut, Settings, User, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAdminAuth } from '../../../hooks/useAdminAuth';
 import Breadcrumbs from './Breadcrumbs';
+import NotificationBell from './NotificationBell';
 
 export default function AdminHeader({
   crumbs,
@@ -15,6 +16,7 @@ export default function AdminHeader({
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
+  const isStaff = admin?.role === 'staff';
 
   useEffect(() => {
     const handler = (e) => {
@@ -60,13 +62,7 @@ export default function AdminHeader({
 
       <div className="flex items-center gap-2">
         {/* Notification bell */}
-        <button
-          aria-label="Notifications"
-          className="relative rounded-lg p-2 text-slate-500 transition-colors hover:bg-admin-border/40 hover:text-slate-900"
-        >
-          <Bell size={19} />
-          <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-admin-danger ring-2 ring-white" />
-        </button>
+        <NotificationBell />
 
         {/* Profile dropdown */}
         <div className="relative" ref={menuRef}>
@@ -107,13 +103,15 @@ export default function AdminHeader({
                 >
                   <User size={15} className="text-slate-400" /> Profile
                 </button>
-                <button
-                  role="menuitem"
-                  onClick={() => { setMenuOpen(false); navigate('/admin/settings'); }}
-                  className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-slate-700 transition-colors hover:bg-admin-surface-subtle"
-                >
-                  <Settings size={15} className="text-slate-400" /> Settings
-                </button>
+                {!isStaff && (
+                  <button
+                    role="menuitem"
+                    onClick={() => { setMenuOpen(false); navigate('/admin/settings'); }}
+                    className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-slate-700 transition-colors hover:bg-admin-surface-subtle"
+                  >
+                    <Settings size={15} className="text-slate-400" /> Settings
+                  </button>
+                )}
               </div>
               <div className="border-t border-admin-border-subtle py-1.5">
                 <button

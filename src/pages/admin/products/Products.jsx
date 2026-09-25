@@ -10,10 +10,13 @@ import Toast from '../../../components/admin/common/Toast';
 import Pagination from '../../../components/common/Pagination';
 import useToast from '../../../hooks/useToast';
 import { useProducts } from '../../../hooks/useAdminProducts';
+import { useAdminAuth } from '../../../hooks/useAdminAuth';
 import { formatPrice } from '../../../utils/formatPrice';
 
 export default function Products() {
   const location = useLocation();
+  const { admin } = useAdminAuth();
+  const role = admin?.role;
   const {
     products,
     loading,
@@ -141,7 +144,7 @@ export default function Products() {
                     </td>
                     <td className="px-5 py-3.5">
                       <div className="flex justify-end">
-                        <ProductActions product={p} onDelete={setDeleteTarget} />
+                        <ProductActions product={p} onDelete={setDeleteTarget} role={role} />
                       </div>
                     </td>
                   </tr>
@@ -170,7 +173,7 @@ export default function Products() {
                     <p className="truncate text-sm font-semibold text-slate-900">{p.name}</p>
                     <p className="truncate text-xs text-slate-400">{p.category?.name}</p>
                   </div>
-                  <ProductActions product={p} onDelete={setDeleteTarget} />
+                  <ProductActions product={p} onDelete={setDeleteTarget} role={role} />
                 </div>
                 <div className="mt-3 flex items-center justify-between text-sm">
                   <span className="font-semibold text-slate-900">{formatPrice(p.price)}</span>

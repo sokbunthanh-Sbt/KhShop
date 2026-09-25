@@ -7,36 +7,37 @@ import ConfirmModal from '../../../components/admin/common/ConfirmModal';
 import StatusBadge from '../../../components/admin/common/StatusBadge';
 import Toast from '../../../components/admin/common/Toast';
 import SearchInput from '../../../components/admin/common/SearchInput';
-import useToast from '../../../hooks/useToast';
 import AdminLoading from '../../../components/common/Loading';
+import Pagination from '../../../components/common/Pagination';
+import useToast from '../../../hooks/useToast';
+import { useSuppliers } from '../../../hooks/useSuppliers';
 import { supplierService } from '../../../services/admin/supplierService';
+import { useAdminAuth } from '../../../hooks/useAdminAuth';
+
+const STATUS_FILTERS = ['all', 'active', 'inactive'];
 
 export default function Suppliers() {
   const location = useLocation();
   const navigate = useNavigate();
-  const [suppliers, setSuppliers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [searchInput, setSearchInput] = useState('');
-  const [search, setSearch] = useState('');
+  const { admin } = useAdminAuth();
+  const role = admin?.role;
+  const {
+    suppliers,
+    loading,
+    error,
+    pagination,
+    filters,
+    goToPage,
+    changePerPage,
+    applyFilters,
+    reload,
+  } = useSuppliers();
+
+  const [localSearch, setLocalSearch] = useState(filters.search);
+  const [statusFilter, setStatusFilter] = useState(filters.is_active || 'all');
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const { toasts, show, remove } = useToast();
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await supplierService.getAll();
-      setSuppliers(data);
-    } catch (err) {
-      setError(err?.response?.data?.message || 'Failed to load suppliers.');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => { load(); }, []);
 
   useEffect(() => {
     if (location.state?.toast) {
@@ -45,31 +46,37 @@ export default function Suppliers() {
     }
   }, []);
 
+  const handleSearchCommit = useCallback(() => {
+    applyFilters({
+      ...filters,
+      search: localSearch,
+      is_active: statusFilter,
+    });
+  }, [localSearch, statusFilter, filters, applyFilters]);
+
+  const handleStatusChange = useCallback((key) => {
+    setStatusFilter(key);
+    applyFilters({ ...filters, is_active: key, search: localSearch });
+  }, [filters, localSearch, applyFilters]);
+
+  const handlePerPageChange = useCallback((e) => {
+    changePerPage(Number(e.target.value));
+  }, [changePerPage]);
+
   const handleDelete = async () => {
+    if (!deleteTarget || deleting) return;
     setDeleting(true);
     try {
       await supplierService.delete(deleteTarget.id);
+      setDeleteTarget(null);
       show('Deleted successfully');
-      load();
+      reload();
     } catch (err) {
       show(err?.response?.data?.message || 'Failed to delete supplier');
     } finally {
       setDeleting(false);
-      setDeleteTarget(null);
     }
   };
-
-  const handleSearchCommit = useCallback(() => {
-    setSearch(searchInput);
-  }, [searchInput]);
-
-  const filtered = suppliers.filter((s) =>
-    !search ||
-    s.name?.toLowerCase().includes(search.toLowerCase()) ||
-    s.contact_name?.toLowerCase().includes(search.toLowerCase()) ||
-    s.email?.toLowerCase().includes(search.toLowerCase()) ||
-    s.phone?.toLowerCase().includes(search.toLowerCase())
-  );
 
   if (loading) return <AdminLoading />;
 
@@ -79,11 +86,16 @@ export default function Suppliers() {
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">Suppliers</h1>
         <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-center">
           <p className="text-sm font-semibold text-red-700">{error}</p>
-          <AdminButton variant="primary" onClick={load} className="mt-3">Retry</AdminButton>
+          <AdminButton variant="primary" onClick={() => applyFilters(filters)} className="mt-3">Retry</AdminButton>
         </div>
       </div>
     );
   }
+
+  const emptyMessage = () => {
+    if (localSearch || statusFilter !== 'all') return 'Try adjusting your search or filters.';
+    return 'Get started by adding a supplier.';
+  };
 
   return (
     <div className="space-y-5">
@@ -92,7 +104,7 @@ export default function Suppliers() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Suppliers</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Manage your product suppliers &middot; {suppliers.length} suppliers
+            Manage your product suppliers &middot; {pagination.total} suppliers
           </p>
         </div>
         <AdminButton to="/admin/suppliers/create" variant="success">
@@ -100,13 +112,31 @@ export default function Suppliers() {
         </AdminButton>
       </div>
 
-      {/* Search */}
-      <div className="flex items-center gap-3 rounded-xl border border-admin-border bg-admin-card p-4 shadow-sm">
+      {/* Search + Status Tabs */}
+      <div className="flex flex-col gap-3 rounded-xl border border-admin-border bg-admin-card p-4 shadow-sm sm:flex-row sm:items-center">
         <div className="flex flex-1 items-center gap-2">
-          <SearchInput value={searchInput} onChange={setSearchInput} onCommit={handleSearchCommit} placeholder="Search suppliers by name, contact, email, or phone..." />
+          <SearchInput
+            value={localSearch}
+            onChange={setLocalSearch}
+            onCommit={handleSearchCommit}
+            placeholder="Search suppliers by name, contact, email, or phone..."
+          />
           <AdminButton variant="primary" size="sm" onClick={handleSearchCommit}>
             <Search size={14} /> Search
           </AdminButton>
+        </div>
+        <div className="flex gap-1.5">
+          {STATUS_FILTERS.map((s) => (
+            <button
+              key={s}
+              onClick={() => handleStatusChange(s)}
+              className={`rounded-md px-2.5 py-1.5 text-xs font-medium capitalize transition-colors ${
+                statusFilter === s ? 'bg-[#25A9EB] text-white' : 'text-slate-500 hover:bg-slate-100'
+              }`}
+            >
+              {s}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -125,17 +155,15 @@ export default function Suppliers() {
               </tr>
             </thead>
             <tbody className="divide-y divide-admin-border-subtle">
-              {filtered.length === 0 ? (
+              {suppliers.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-5 py-14 text-center">
                     <p className="text-sm font-semibold text-slate-700">No suppliers found</p>
-                    <p className="mt-1 text-sm text-slate-400">
-                      {search ? 'Try adjusting your search.' : 'Get started by adding a supplier.'}
-                    </p>
+                    <p className="mt-1 text-sm text-slate-400">{emptyMessage()}</p>
                   </td>
                 </tr>
               ) : (
-                filtered.map((s) => (
+                suppliers.map((s) => (
                   <tr key={s.id} className="transition-colors hover:bg-admin-primary-light/20">
                     <td className="px-5 py-3.5 text-sm font-semibold text-slate-900">{s.name}</td>
                     <td className="px-5 py-3.5 text-sm text-slate-500">{s.contact_name || <span className="text-slate-300">&mdash;</span>}</td>
@@ -154,7 +182,7 @@ export default function Suppliers() {
                         </button>
                         <AdminActionButtons
                           onEdit={() => navigate(`/admin/suppliers/${s.id}/edit`)}
-                          onDelete={() => setDeleteTarget(s)}
+                          onDelete={role !== 'staff' ? () => setDeleteTarget(s) : undefined}
                         />
                       </div>
                     </td>
@@ -167,15 +195,13 @@ export default function Suppliers() {
 
         {/* Mobile cards */}
         <div className="divide-y divide-admin-border-subtle md:hidden">
-          {filtered.length === 0 ? (
+          {suppliers.length === 0 ? (
             <div className="px-5 py-14 text-center">
               <p className="text-sm font-semibold text-slate-700">No suppliers found</p>
-              <p className="mt-1 text-sm text-slate-400">
-                {search ? 'Try adjusting your search.' : 'Get started by adding a supplier.'}
-              </p>
+              <p className="mt-1 text-sm text-slate-400">{emptyMessage()}</p>
             </div>
           ) : (
-            filtered.map((s) => (
+            suppliers.map((s) => (
               <div key={s.id} className="p-4">
                 <div className="flex items-center justify-between">
                   <p className="truncate text-sm font-semibold text-slate-900">{s.name}</p>
@@ -193,13 +219,36 @@ export default function Suppliers() {
                     </button>
                     <AdminActionButtons
                       onEdit={() => navigate(`/admin/suppliers/${s.id}/edit`)}
-                      onDelete={() => setDeleteTarget(s)}
+                      onDelete={role !== 'staff' ? () => setDeleteTarget(s) : undefined}
                     />
                   </div>
                 </div>
               </div>
             ))
           )}
+        </div>
+      </div>
+
+      {/* Per Page + Pagination */}
+      <div className="flex flex-col gap-3 rounded-xl border border-admin-border bg-admin-card px-5 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-slate-500">
+          Showing {pagination.from}&ndash;{pagination.to} of {pagination.total} suppliers
+        </p>
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 text-sm text-slate-500">
+            <span>Per Page:</span>
+            <select
+              value={pagination.perPage}
+              onChange={handlePerPageChange}
+              className="rounded border border-gray-300 bg-admin-card-elevated px-2 py-1 text-sm text-slate-700 outline-none focus:border-[#25A9EB]"
+            >
+              <option value={10}>10</option>
+              <option value={15}>15</option>
+              <option value={25}>25</option>
+              <option value={50}>50</option>
+            </select>
+          </div>
+          <Pagination page={pagination.currentPage} totalPages={pagination.lastPage} onChange={goToPage} />
         </div>
       </div>
 

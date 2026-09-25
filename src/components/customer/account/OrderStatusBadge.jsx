@@ -8,13 +8,20 @@ const statusStyles = {
   Refunded: 'bg-neutral-100 text-neutral-600 border-neutral-200',
 };
 
+function labelStatus(status) {
+  if (!status) return '';
+  const s = String(status);
+  return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+}
+
 export default function OrderStatusBadge({ status, className = '' }) {
-  const cls = statusStyles[status] || 'bg-neutral-100 text-neutral-600 border-neutral-200';
+  const label = labelStatus(status) || status;
+  const cls = statusStyles[label] || 'bg-neutral-100 text-neutral-600 border-neutral-200';
   return (
     <span
       className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${cls} ${className}`}
     >
-      {status}
+      {label}
     </span>
   );
 }

@@ -67,6 +67,7 @@ export const productService = {
       page: raw.currentPage || 1,
       totalPages: raw.totalPages || 1,
       totalCount: raw.totalCount || products.length,
+      perPage: raw.perPage || 8,
     };
   },
 
@@ -102,7 +103,9 @@ export const productService = {
       return {
         id: raw.id,
         name: raw.name,
-        slug: raw.slug,
+        // Detail API response omits slug; keep the requested slug so guest
+        // wishlist (which stores this product object) can navigate correctly.
+        slug: raw.slug || slug,
         description: raw.description || null,
         price: Number(raw.price) || 0,
         oldPrice: raw.sale_price != null ? Number(raw.sale_price) : null,

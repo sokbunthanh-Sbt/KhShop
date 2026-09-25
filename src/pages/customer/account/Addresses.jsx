@@ -126,15 +126,20 @@ export default function Addresses() {
   if (loading) {
     return (
       <AccountLayout>
-        <Loading />
+        <div className="py-8">
+          <Loading />
+        </div>
       </AccountLayout>
     );
   }
 
   return (
     <AccountLayout>
-      <div className="mt-4 flex items-center justify-between">
-        <div />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-sans text-2xl font-bold text-neutral-900">Addresses</h1>
+          <p className="mt-1 text-sm text-neutral-500">Manage your shipping addresses.</p>
+        </div>
         <Button onClick={openAdd} size="sm">
           <Plus size={15} /> Add Address
         </Button>
@@ -142,50 +147,56 @@ export default function Addresses() {
 
       <Toast toasts={toasts} onRemove={remove} />
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        {list.length === 0 && (
+      {list.length === 0 ? (
+        <div className="mt-6 rounded border border-dashed border-neutral-300 bg-white px-6 py-10 text-center">
           <p className="text-sm text-neutral-500">No addresses yet. Add one to speed up checkout.</p>
-        )}
-        {list.map((addr) => (
-          <div key={addr.id} className="relative border border-neutral-200 bg-white p-6">
-            {addr.is_default && (
-              <span className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-black px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-white">
-                <Home size={11} /> Default
-              </span>
-            )}
-            <p className="font-sans font-bold text-neutral-900">
-              {addr.receiver_name}
-            </p>
-            <p className="mt-2 text-sm text-neutral-600">{addr.address_line}</p>
-            <p className="text-sm text-neutral-600">
-              {addr.city_province || '—'}
-            </p>
-            <p className="mt-1 text-sm text-neutral-500">{addr.receiver_phone}</p>
-            <div className="mt-4 flex gap-2">
-              {!addr.is_default && (
+          <Button onClick={openAdd} size="sm" className="mt-4">
+            <Plus size={15} /> Add Address
+          </Button>
+        </div>
+      ) : (
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          {list.map((addr) => (
+            <div key={addr.id} className="relative border border-neutral-200 bg-white p-5">
+              {addr.is_default && (
+                <span className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-black px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-white">
+                  <Home size={11} /> Default
+                </span>
+              )}
+              <p className="pr-20 font-sans font-bold text-neutral-900">
+                {addr.receiver_name}
+              </p>
+              <p className="mt-1.5 text-sm text-neutral-600">{addr.address_line}</p>
+              <p className="text-sm text-neutral-600">
+                {addr.city_province || '—'}
+              </p>
+              <p className="mt-0.5 text-sm text-neutral-500">{addr.receiver_phone}</p>
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
+                {!addr.is_default && (
+                  <button
+                    onClick={() => handleSetDefault(addr.id)}
+                    className="flex items-center gap-1.5 text-xs font-semibold text-neutral-600 hover:text-black"
+                  >
+                    <Home size={14} /> Set Default
+                  </button>
+                )}
                 <button
-                  onClick={() => handleSetDefault(addr.id)}
+                  onClick={() => openEdit(addr)}
                   className="flex items-center gap-1.5 text-xs font-semibold text-neutral-600 hover:text-black"
                 >
-                  <Home size={14} /> Set Default
+                  <Pencil size={14} /> Edit
                 </button>
-              )}
-              <button
-                onClick={() => openEdit(addr)}
-                className="flex items-center gap-1.5 text-xs font-semibold text-neutral-600 hover:text-black"
-              >
-                <Pencil size={14} /> Edit
-              </button>
-              <button
-                onClick={() => handleDelete(addr.id)}
-                className="flex items-center gap-1.5 text-xs font-semibold text-neutral-600 hover:text-accent"
-              >
-                <Trash2 size={14} /> Delete
-              </button>
+                <button
+                  onClick={() => handleDelete(addr.id)}
+                  className="flex items-center gap-1.5 text-xs font-semibold text-neutral-600 hover:text-accent"
+                >
+                  <Trash2 size={14} /> Delete
+                </button>
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       <Modal
         open={modalOpen}

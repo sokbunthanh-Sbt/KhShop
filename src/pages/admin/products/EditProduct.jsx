@@ -33,7 +33,7 @@ export default function EditProduct() {
         discount_type: form.discount_type,
         discount_value: form.discount_value,
         is_active: form.is_active,
-        variants: form.variants.map(({ stock, ...rest }) => rest),
+        variants: form.variants,
         supplier_ids: form.supplier_ids || [],
       };
       await productService.update(id, payload);
@@ -42,6 +42,10 @@ export default function EditProduct() {
       const response = err.response;
       if (response?.status === 422 && response?.data?.errors) {
         setErrors(response.data.errors);
+      } else {
+        setErrors({
+          form: [response?.data?.message || 'Update failed. Please try again.'],
+        });
       }
     } finally {
       setSubmitting(false);

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import AppLayout from '../layouts/CustomerLayout';
 import ProtectedRoute from '../components/common/ProtectedRoute';
 import Loading from '../components/common/Loading';
@@ -7,6 +7,7 @@ import Loading from '../components/common/Loading';
 // Dynamic Imports
 const Home = lazy(() => import('../pages/customer/Home'));
 const Shop = lazy(() => import('../pages/customer/shop/Shop'));
+const AllProducts = lazy(() => import('../pages/customer/shop/AllProducts'));
 const MenuCategory = lazy(() => import('../pages/customer/shop/MenuCategory'));
 const Category = lazy(() => import('../pages/customer/shop/Category'));
 const ProductDetail = lazy(() => import('../pages/customer/product/ProductDetail'));
@@ -23,15 +24,14 @@ const VerifyResetOtp = lazy(() => import('../pages/customer/auth/VerifyResetOtp'
 const ResetPassword = lazy(() => import('../pages/customer/auth/ResetPassword'));
 const Account = lazy(() => import('../pages/customer/account/Account'));
 const Profile = lazy(() => import('../pages/customer/account/Profile'));
+const ChangePassword = lazy(() => import('../pages/customer/account/ChangePassword'));
 const Orders = lazy(() => import('../pages/customer/account/Orders'));
 const OrderDetail = lazy(() => import('../pages/customer/account/OrderDetail'));
 const Addresses = lazy(() => import('../pages/customer/account/Addresses'));
 const NotFound = lazy(() => import('../pages/customer/error/NotFound'));
 const ServerError = lazy(() => import('../pages/customer/error/ServerError'));
 const About = lazy(() => import('../pages/customer/info/About'));
-const Shipping = lazy(() => import('../pages/customer/info/Shipping'));
 const Returns = lazy(() => import('../pages/customer/info/Returns'));
-const Faq = lazy(() => import('../pages/customer/info/Faq'));
 const Careers = lazy(() => import('../pages/customer/info/Careers'));
 const Contact = lazy(() => import('../pages/customer/info/Contact'));
 const SizeGuide = lazy(() => import('../pages/customer/info/SizeGuide'));
@@ -55,21 +55,23 @@ export default function AppRoutes() {
           {/* Shop */}
           <Route path="/shop" element={<Shop />} />
 
-          {/* Product Menu + Category Routes (nested) */}
+          {/* All products + global search results (?search=) — standalone, no menuSlug */}
+          <Route path="/products" element={<AllProducts />} />
+
+          {/* Menu pages under plural /products (e.g. /products/women) */}
           <Route path="/products/:menuSlug/:categorySlug" element={<Category />} />
           <Route path="/products/:menuSlug" element={<MenuCategory />} />
 
-          {/* /products → redirect to /products/women */}
-          <Route path="/products" element={<Navigate to="/products/women" replace />} />
-
           {/* Legacy standalone category route (backward compat) */}
           <Route path="/category/:categorySlug" element={<Category />} />
+
+          {/* Legacy /search → /products (global search) */}
+          <Route path="/search" element={<Search />} />
 
           {/* Product Detail (catch-all after explicit routes) */}
           <Route path="/:productSlug" element={<ProductDetail />} />
 
           {/* Other Routes */}
-          <Route path="/search" element={<Search />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
@@ -78,6 +80,7 @@ export default function AppRoutes() {
           {/* Protected Account Routes */}
           <Route path="/account" element={<ProtectedRoute><Account /></ProtectedRoute>} />
           <Route path="/account/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+          <Route path="/account/change-password" element={<ProtectedRoute><ChangePassword /></ProtectedRoute>} />
           <Route path="/account/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
           <Route path="/account/orders/:id" element={<ProtectedRoute><OrderDetail /></ProtectedRoute>} />
           <Route path="/account/addresses" element={<ProtectedRoute><Addresses /></ProtectedRoute>} />
@@ -85,9 +88,7 @@ export default function AppRoutes() {
           {/* Info & Error Routes */}
           <Route path="/500" element={<ServerError />} />
           <Route path="/about" element={<About />} />
-          <Route path="/shipping" element={<Shipping />} />
           <Route path="/returns" element={<Returns />} />
-          <Route path="/faq" element={<Faq />} />
           <Route path="/careers" element={<Careers />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/size-guide" element={<SizeGuide />} />

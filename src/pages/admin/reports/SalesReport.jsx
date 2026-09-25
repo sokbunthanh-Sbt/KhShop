@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   ResponsiveContainer,
   BarChart,
@@ -11,11 +11,30 @@ import {
 } from 'recharts';
 import { DollarSign, ShoppingCart, Receipt, Users } from 'lucide-react';
 import Card from '../../../components/admin/common/Card';
+import ExportPdfButton from '../../../components/admin/common/ExportPdfButton';
 import AdminLoading from '../../../components/common/Loading';
 import { reportService } from '../../../services/admin/reportService';
 import { formatPrice } from '../../../utils/formatPrice';
 
 const periods = ['Today', '7 Days', '30 Days', '3 Months', '1 Year', 'Custom'];
+
+const periodKey = {
+  Today: 'today',
+  '7 Days': '7days',
+  '30 Days': '30days',
+  '3 Months': '30days',
+  '1 Year': 'year',
+  Custom: '30days',
+};
+
+const chartKey = {
+  Today: '7D',
+  '7 Days': '7D',
+  '30 Days': '30D',
+  '3 Months': '3M',
+  '1 Year': '1Y',
+  Custom: '30D',
+};
 
 export default function SalesReport() {
   const [sales, setSales] = useState(null);
@@ -25,8 +44,6 @@ export default function SalesReport() {
 
   useEffect(() => {
     let mounted = true;
-    const periodKey = { 'Today': 'today', '7 Days': '7days', '30 Days': '30days', '3 Months': '30days', '1 Year': 'year', 'Custom': '30days' };
-    const chartKey = { 'Today': '7D', '7 Days': '7D', '30 Days': '30D', '3 Months': '3M', '1 Year': '1Y', 'Custom': '30D' };
     Promise.all([
       reportService.getSalesData(periodKey[period] || '30days'),
       reportService.getSalesChart(chartKey[period] || '30D'),
@@ -37,6 +54,13 @@ export default function SalesReport() {
       }
     }).finally(() => mounted && setLoading(false));
     return () => { mounted = false; };
+  }, [period]);
+
+  const handleExportPdf = useCallback(async () => {
+    await reportService.exportSalesPdf({
+      period: periodKey[period] || '30days',
+      chart: chartKey[period] || '30D',
+    });
   }, [period]);
 
   if (loading) return <AdminLoading />;
@@ -55,18 +79,29 @@ export default function SalesReport() {
         <p className="mt-1 text-sm text-neutral-500">Revenue, orders and customer metrics.</p>
       </div>
 
-      <div className="flex flex-wrap gap-1.5">
-        {periods.map((p) => (
-          <button
-            key={p}
-            onClick={() => setPeriod(p)}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-              period === p ? 'bg-[#25A9EB] text-white' : 'bg-admin-card text-neutral-500 hover:bg-neutral-100'
-            }`}
-          >
-            {p}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap gap-1.5">
+          {periods.map((p) => (
+            <button
+              key={p}
+              onClick={() => setPeriod(p)}
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                period === p ? 'bg-[#25A9EB] text-white' : 'bg-admin-card text-neutral-500 hover:bg-neutral-100'
+              }`}
+            >
+              {p}
+            </button>
+          ))}
+        </div>
+
+        <ExportPdfButton
+          onExport={handleExportPdf}
+          successMessage="Sales PDF downloaded"
+          errorMessage="Failed to export Sales PDF."
+          className="ml-auto"
+        >
+          Export PDF
+        </ExportPdfButton>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">

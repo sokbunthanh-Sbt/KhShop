@@ -58,6 +58,16 @@ export const validateOtp = (otp) => {
   return errors;
 };
 
+export const validateChangePassword = (values) => {
+  const errors = {};
+  if (!isRequired(values.current_password)) errors.current_password = 'Current password is required.';
+  if (!isRequired(values.new_password)) errors.new_password = 'New password is required.';
+  else if (values.new_password.length < 8) errors.new_password = 'New password must be at least 8 characters.';
+  if (!isRequired(values.new_password_confirmation)) errors.new_password_confirmation = 'Confirm new password is required.';
+  else if (values.new_password_confirmation !== values.new_password) errors.new_password_confirmation = 'Passwords do not match.';
+  return errors;
+};
+
 export const validateResetPassword = (values) => {
   const errors = {};
   if (!isRequired(values.password)) errors.password = 'Password is required.';

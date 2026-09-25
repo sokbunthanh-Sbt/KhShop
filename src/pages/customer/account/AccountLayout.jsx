@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { NavLink, Link, useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   User,
@@ -15,6 +15,7 @@ import ConfirmModal from '../../../components/common/ConfirmModal';
 const links = [
   { label: 'Dashboard', path: '/account', icon: LayoutDashboard, end: true },
   { label: 'Profile', path: '/account/profile', icon: User },
+  { label: 'Change Password', path: '/account/change-password', icon: Key },
   { label: 'Orders', path: '/account/orders', icon: Package },
   { label: 'Addresses', path: '/account/addresses', icon: MapPin },
   { label: 'Wishlist', path: '/wishlist', icon: Heart },
@@ -33,9 +34,13 @@ export default function AccountLayout({ children }) {
   const handleConfirmLogout = useCallback(async () => {
     setLoggingOut(true);
     try {
+      // Leave any protected page first (while still authed) so ProtectedRoute
+      // cannot race us to /login when user becomes null.
+      navigate('/', { replace: true });
       await logout();
       setConfirmOpen(false);
-      navigate('/products/women', { replace: true });
+      // Ensure final destination is Home even if another handler fired.
+      navigate('/', { replace: true });
     } catch {
       setLoggingOut(false);
     }
@@ -77,15 +82,6 @@ export default function AccountLayout({ children }) {
                       </NavLink>
                     </li>
                   ))}
-                  <li className="border-b border-neutral-100">
-                    <Link
-                      to="/forgot-password"
-                      className="flex items-center gap-3 px-5 py-3.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50"
-                    >
-                      <Key size={17} />
-                      Change Password
-                    </Link>
-                  </li>
                   <li className="border-t border-neutral-100">
                     <button
                       onClick={handleLogout}

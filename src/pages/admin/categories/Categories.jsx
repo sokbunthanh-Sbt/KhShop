@@ -10,10 +10,13 @@ import SearchInput from '../../../components/admin/common/SearchInput';
 import useToast from '../../../hooks/useToast';
 import AdminLoading from '../../../components/common/Loading';
 import { categoryService } from '../../../services/admin/categoryService';
+import { useAdminAuth } from '../../../hooks/useAdminAuth';
 
 export default function Categories() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { admin } = useAdminAuth();
+  const role = admin?.role;
   const [allCategories, setAllCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -195,12 +198,12 @@ export default function Categories() {
                     <td className="px-5 py-3.5">
                       <StatusBadge status={cat.is_active ? 'Active' : 'Inactive'} />
                     </td>
-                    <td className="px-5 py-3.5">
-                      <AdminActionButtons
-                        onEdit={() => navigate(`/admin/categories/${cat.id}/edit`)}
-                        onDelete={() => setDeleteTarget(cat)}
-                      />
-                    </td>
+                  <td className="px-5 py-3.5">
+                       <AdminActionButtons
+                         onEdit={() => navigate(`/admin/categories/${cat.id}/edit`)}
+                         onDelete={role !== 'staff' ? () => setDeleteTarget(cat) : undefined}
+                       />
+                     </td>
                   </tr>
                 ))
               )}
@@ -246,7 +249,7 @@ export default function Categories() {
                 <div className="mt-3 flex items-center justify-end">
                   <AdminActionButtons
                     onEdit={() => navigate(`/admin/categories/${cat.id}/edit`)}
-                    onDelete={() => setDeleteTarget(cat)}
+                    onDelete={role !== 'staff' ? () => setDeleteTarget(cat) : undefined}
                   />
                 </div>
               </div>

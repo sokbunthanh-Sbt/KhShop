@@ -20,22 +20,6 @@ import MobileMenu from './MobileMenu';
 import { useCart } from '../../../store/CartContext';
 import { useAuth } from '../../../store/AuthContext';
 
-function getMenuSlugFromPath(pathname) {
-  const segments = pathname.split('/').filter(Boolean);
-
-  if (segments[0] === 'products' && segments[1]) {
-    return segments[1];
-  }
-
-  const slug = segments[0] || null;
-
-  if (!slug || slug === 'product' || slug === 'products' || slug === 'search' || slug === 'cart' || slug === 'wishlist' || slug === 'checkout' || slug === 'login' || slug === 'register' || slug === 'account' || slug === 'admin' || slug === 'shop' || slug === 'category') {
-    return null;
-  }
-
-  return slug;
-}
-
 export default function Header({ navigation = [], onLogout }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -49,7 +33,6 @@ export default function Header({ navigation = [], onLogout }) {
   const location = useLocation();
   const [searchParams] = useSearchParams();
 
-  const currentMenuSlug = getMenuSlugFromPath(location.pathname);
   const prevPathname = useRef(location.pathname);
 
   /*
@@ -69,8 +52,9 @@ export default function Header({ navigation = [], onLogout }) {
 
   /*
    * Search can exist as:
-   * /products/women?search=nike
-   * /search?q=nike
+   * /products?search=nike  (global)
+   * /products/women?search=nike  (menu-scoped)
+   * /search?q=nike  (legacy)
    */
   const searchFromUrl =
     searchParams.get('search') ||
@@ -116,28 +100,8 @@ export default function Header({ navigation = [], onLogout }) {
   }, []);
 
   /*
-   * Scroll to the product section.
-   */
-  const scrollToProducts = () => {
-    setTimeout(() => {
-      const section = document.getElementById('products');
-
-      if (section) {
-        section.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start',
-        });
-      }
-    }, 150);
-  };
-
-  /*
-   * Submit search.
-   *
-   * IMPORTANT:
-   * - Keep the search bar open.
-   * - Keep searchQuery.
-   * - Let Product List react to the URL and fetch.
+   * Global search — always lands on /products?search=…
+   * No menu/category restriction; empty query shows all products.
    */
   const submitSearch = (e) => {
     e.preventDefault();
@@ -145,36 +109,12 @@ export default function Header({ navigation = [], onLogout }) {
     const q = searchQuery.trim();
 
     if (!q) {
-      const params = new URLSearchParams(location.search);
-
-      params.delete('search');
-      params.delete('q');
-
-      const queryString = params.toString();
-
-      navigate(
-        queryString
-          ? `${location.pathname}?${queryString}`
-          : location.pathname
-      );
-
+      navigate('/products');
       setSearchQuery('');
-      scrollToProducts();
       return;
     }
 
-    if (currentMenuSlug) {
-      navigate(
-        `/products/${currentMenuSlug}?search=${encodeURIComponent(q)}`
-      );
-    } else {
-      navigate(`/search?q=${encodeURIComponent(q)}`);
-    }
-
-    // Keep search bar OPEN.
-    // Do not clear searchQuery.
-
-    scrollToProducts();
+    navigate(`/products?search=${encodeURIComponent(q)}`);
   };
 
   const toggleSearch = () => {
@@ -183,20 +123,7 @@ export default function Header({ navigation = [], onLogout }) {
 
   const clearSearch = () => {
     setSearchQuery('');
-
-    const params = new URLSearchParams(location.search);
-    params.delete('search');
-    params.delete('q');
-
-    const queryString = params.toString();
-
-    navigate(
-      queryString
-        ? `${location.pathname}?${queryString}`
-        : location.pathname
-    );
-
-    scrollToProducts();
+    navigate('/products');
   };
 
   return (

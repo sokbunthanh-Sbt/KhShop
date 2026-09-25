@@ -4,7 +4,7 @@ import { Zap, Eye, EyeOff, Lock, Mail, ArrowLeft } from 'lucide-react';
 import { useAdminAuth } from '../../../hooks/useAdminAuth';
 
 export default function Login() {
-  const { login, loading, error } = useAdminAuth();
+  const { login, loading, error, rateLimited } = useAdminAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -13,6 +13,7 @@ export default function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (rateLimited) return;
     try {
       await login({ email, password });
       navigate('/admin/dashboard');
@@ -152,10 +153,10 @@ export default function Login() {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || rateLimited}
               className="w-full rounded-lg bg-neutral-900 py-3 text-sm font-semibold text-white transition-colors hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {loading ? 'Signing in...' : 'LOGIN'}
+              {loading ? 'Signing in...' : rateLimited ? 'Too many attempts…' : 'LOGIN'}
             </button>
           </form>
 

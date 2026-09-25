@@ -5,19 +5,21 @@ import { useWishlist } from '../../../store/WishlistContext';
 const PLACEHOLDER = '/images/placeholder.svg';
 
 function normalizeProduct(product) {
+  if (!product) return product;
   if (product.variants) return mapApiProductList(product);
   if (product.images) return product;
   return { ...product, images: product.colors?.[0]?.images || [PLACEHOLDER] };
 }
 
 export default function WishlistGrid({ wishlist }) {
-  const { removeFromWishlist } = useWishlist();
+  const { removeFromWishlist, isRemovingFromWishlist } = useWishlist();
 
   if (!wishlist || wishlist.length === 0) return null;
 
   const handleRemove = (product) => {
     const item = wishlist.find((w) => w.product_id === product.id);
     if (item) {
+      if (isRemovingFromWishlist(item.id)) return;
       removeFromWishlist(item.id);
     }
   };
@@ -31,6 +33,7 @@ export default function WishlistGrid({ wishlist }) {
             key={item.product_id || item.id}
             product={mapped}
             onRemove={handleRemove}
+            removing={isRemovingFromWishlist(item.id)}
           />
         );
       })}

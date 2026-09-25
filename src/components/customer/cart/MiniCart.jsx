@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { X, ShoppingBag, Minus, Plus } from 'lucide-react';
+import { X, ShoppingBag, Minus, Plus, Loader2 } from 'lucide-react';
 import { useCart } from '../../../store/CartContext';
 import { useAuth } from '../../../store/AuthContext';
 import { formatPrice } from '../../../utils/formatPrice';
@@ -96,7 +96,7 @@ export default function MiniCart() {
               title="Your bag is empty"
               description="Add some pieces to get started."
             />
-          ) : (
+          ) : showItems ? (
             <div>
               {cart.map((item) => (
                 <MiniCartItem
@@ -106,7 +106,7 @@ export default function MiniCart() {
                 />
               ))}
             </div>
-          )}
+          ) : null}
         </div>
 
         {cart.length > 0 && (
@@ -147,7 +147,8 @@ export default function MiniCart() {
 const onNavigateClose = (fn) => () => fn();
 
 function MiniCartItem({ item, onClose }) {
-  const { removeFromCart, updateQuantity } = useCart();
+  const { removeFromCart, updateQuantity, isRemovingFromCart } = useCart();
+  const removing = isRemovingFromCart(item.id, item.size, item.color);
 
   return (
     <div className="flex gap-4 border-b border-neutral-200 py-5">
@@ -178,11 +179,19 @@ function MiniCartItem({ item, onClose }) {
             )}
           </div>
           <button
-            onClick={() => removeFromCart(item.id, item.size, item.color)}
-            className="p-1 text-neutral-400 hover:text-accent"
+            onClick={() => {
+              if (removing) return;
+              removeFromCart(item.id, item.size, item.color);
+            }}
+            disabled={removing}
+            className="p-1 text-neutral-400 hover:text-accent disabled:pointer-events-none disabled:opacity-50"
             aria-label={`Remove ${item.name}`}
           >
-            <X size={16} />
+            {removing ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : (
+              <X size={16} />
+            )}
           </button>
         </div>
         <div className="mt-auto flex items-center justify-between pt-2">

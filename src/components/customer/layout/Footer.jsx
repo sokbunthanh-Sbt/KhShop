@@ -10,59 +10,11 @@ import {
   footerHelpLinks,
   footerAboutLinks,
 } from '../../../data/navigation';
-import { useState } from 'react';
 
 export default function Footer() {
-  const [email, setEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
-
-  const subscribe = (e) => {
-    e.preventDefault();
-    if (email.trim()) {
-      setSubscribed(true);
-      setEmail('');
-      setTimeout(() => setSubscribed(false), 3000);
-    }
-  };
-
   return (
     <footer className="bg-neutral-950 text-neutral-300">
       <div className="container-kh">
-        {/* Newsletter */}
-        <div className="border-b border-neutral-800 py-14">
-          <div className="grid items-center gap-8 lg:grid-cols-2">
-            <div>
-              <h3 className="font-sans text-2xl font-extrabold uppercase tracking-tight text-white sm:text-3xl">
-                Join The Movement
-              </h3>
-              <p className="mt-2 text-sm text-neutral-400">
-                Subscribe for new drops, exclusive offers and early access.
-              </p>
-            </div>
-            <form onSubmit={subscribe} className="flex w-full max-w-lg flex-col gap-3 sm:flex-row">
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email"
-                className="w-full border border-neutral-700 bg-transparent px-4 py-3.5 text-sm text-white outline-none transition-colors placeholder:text-neutral-500 focus:border-white"
-                aria-label="Email address"
-              />
-              <button
-                type="submit"
-                className="shrink-0 bg-white px-8 py-3.5 text-xs font-bold uppercase tracking-widest text-black transition-colors hover:bg-neutral-200"
-              >
-                Subscribe
-              </button>
-            </form>
-          </div>
-          {subscribed && (
-            <p className="mt-4 text-sm text-neutral-300" role="status">
-              Thanks for subscribing!
-            </p>
-          )}
-        </div>
-
         {/* Link columns */}
         <div className="grid grid-cols-2 gap-10 py-14 md:grid-cols-4">
           <div>
