@@ -1,12 +1,9 @@
 import { formatPrice } from '../../../utils/formatPrice';
 
-const FREE_SHIPPING_THRESHOLD = 50;
-const SHIPPING_COST = 5.99;
-
-export default function CartSummary({ subtotal, discount = 0 }) {
-  const shipping =
-    subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_COST;
-  const total = subtotal - discount + shipping;
+export default function CartSummary({ subtotal, discount = 0, totals = null }) {
+  const shipping = totals?.shipping;
+  const tax = totals?.tax;
+  const total = totals?.total ?? subtotal - discount;
 
   return (
     <div className="border border-neutral-200 bg-white p-6 sm:p-8">
@@ -28,7 +25,19 @@ export default function CartSummary({ subtotal, discount = 0 }) {
         <div className="flex justify-between">
           <dt className="text-neutral-600">Shipping</dt>
           <dd className="font-medium text-neutral-900">
-            {shipping === 0 ? 'FREE' : formatPrice(shipping)}
+            {totals === null
+              ? '—'
+              : shipping === 0
+                ? 'FREE'
+                : formatPrice(shipping)}
+          </dd>
+        </div>
+        <div className="flex justify-between">
+          <dt className="text-neutral-600">
+            Tax{totals !== null && totals.taxRate > 0 ? ` (${totals.taxRate}%)` : ''}
+          </dt>
+          <dd className="font-medium text-neutral-900">
+            {totals === null ? '—' : formatPrice(tax)}
           </dd>
         </div>
         <div className="my-2 border-t border-neutral-200" />
@@ -38,9 +47,9 @@ export default function CartSummary({ subtotal, discount = 0 }) {
         </div>
       </dl>
 
-      {shipping > 0 && (
+      {totals !== null && shipping > 0 && totals.freeShippingThreshold > 0 && (
         <p className="mt-4 text-xs text-neutral-500">
-          Free shipping on orders over {formatPrice(FREE_SHIPPING_THRESHOLD)}.
+          Free shipping on orders over {formatPrice(totals.freeShippingThreshold)}.
         </p>
       )}
     </div>

@@ -8,7 +8,6 @@ export default function Login() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [remember, setRemember] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e) => {
@@ -137,15 +136,6 @@ export default function Login() {
             </div>
 
             <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 text-sm text-neutral-600">
-                <input
-                  type="checkbox"
-                  checked={remember}
-                  onChange={(e) => setRemember(e.target.checked)}
-                  className="h-4 w-4 rounded accent-neutral-900"
-                />
-                Remember me
-              </label>
               <Link to="/forgot-password" className="text-sm font-medium text-neutral-600 transition-colors hover:text-neutral-900">
                 Forgot Password?
               </Link>

@@ -48,14 +48,7 @@ export const AdminRoutes = () => {
     <Routes>
       <Route path="/admin/login" element={<Load><AdminLogin /></Load>} />
 
-      <Route
-        path="/admin"
-        element={
-          <AdminRoute>
-            <AdminLayout />
-          </AdminRoute>
-        }
-      >
+      <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
         <Route index element={<Navigate to="/admin/dashboard" replace />} />
         <Route path="dashboard" element={<Load><Dashboard /></Load>} />
         <Route path="notifications" element={<Load><Notifications /></Load>} />

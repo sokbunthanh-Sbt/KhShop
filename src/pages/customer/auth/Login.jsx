@@ -13,7 +13,7 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const redirectTo = location.state?.from || '/account/profile';
-  const [values, setValues] = useState({ email: '', password: '', remember: false });
+  const [values, setValues] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
@@ -96,16 +96,6 @@ export default function Login() {
             {error}
           </p>
         )}
-
-        <label className="mb-6 flex cursor-pointer items-center gap-2 text-sm text-neutral-600">
-          <input
-            type="checkbox"
-            checked={values.remember}
-            onChange={(e) => handleChange('remember', e.target.checked)}
-            className="h-4 w-4 accent-black"
-          />
-          Remember me
-        </label>
 
         <button
           type="submit"

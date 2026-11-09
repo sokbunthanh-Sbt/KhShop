@@ -10,7 +10,7 @@ export default function CartItem({ item, onRemove, onUpdateQuantity }) {
 
   return (
     <div className="flex gap-4 border-b border-neutral-200 py-5">
-      <Link to={`/${item.slug || item.id}`} className="block h-28 w-24 shrink-0 overflow-hidden bg-neutral-100">
+      <Link to={`/${item.slug || item.id}`} className="block h-28 w-24 shrink-0 overflow-hidden bg-white">
         <img
           src={item.colorImage || item.image}
           alt={item.name}

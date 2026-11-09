@@ -121,12 +121,14 @@ export default function CustomerLayout() {
   return (
     <MenuProvider value={menuData}>
       <ScrollToTop />
-      <AnnouncementBar />
-      <Header navigation={menuData.navigation} onLogout={handleLogoutRequest} />
-      <main>
-        <Outlet />
-      </main>
-      <Footer />
+      <div className="flex min-h-screen flex-col">
+        <AnnouncementBar />
+        <Header navigation={menuData.navigation} onLogout={handleLogoutRequest} />
+        <main className="min-h-screen flex-1">
+          <Outlet />
+        </main>
+        <Footer />
+      </div>
       <MiniCart />
 
       <ConfirmModal

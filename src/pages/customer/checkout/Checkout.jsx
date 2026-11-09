@@ -6,6 +6,8 @@ import OrderSummary from '../../../components/customer/checkout/OrderSummary';
 import PaymentModal from '../../../components/customer/checkout/PaymentModal';
 import Button from '../../../components/common/Button';
 import Loading from '../../../components/common/Loading';
+import { useStoreSettings } from '../../../hooks/useStoreSettings';
+import { calculateOrderTotals } from '../../../utils/orderUtils';
 
 export default function Checkout() {
   const {
@@ -25,6 +27,8 @@ export default function Checkout() {
     handlePaymentPaid,
     handlePaymentClose,
   } = useCheckout();
+  const storeSettings = useStoreSettings();
+  const totals = calculateOrderTotals(cartTotal, 0, storeSettings, values.orderType);
   const navigate = useNavigate();
 
   const paymentModal =
@@ -255,7 +259,7 @@ export default function Checkout() {
           {/* Summary */}
           <div>
             <div className="lg:sticky lg:top-28">
-              <OrderSummary items={cart} subtotal={cartTotal} shipping={0} />
+              <OrderSummary items={cart} subtotal={cartTotal} totals={totals} />
             </div>
           </div>
         </div>

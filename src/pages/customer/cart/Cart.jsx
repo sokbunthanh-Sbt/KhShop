@@ -6,9 +6,12 @@ import CartSummary from '../../../components/customer/cart/CartSummary';
 import EmptyState from '../../../components/common/EmptyState';
 import Button from '../../../components/common/Button';
 import Loading from '../../../components/common/Loading';
+import { useStoreSettings } from '../../../hooks/useStoreSettings';
+import { calculateOrderTotals } from '../../../utils/orderUtils';
 
 export default function Cart() {
   const { cart, removeFromCart, updateQuantity, cartTotal, fetchAuthCart, cartLoaded, loading, cartError } = useCart();
+  const storeSettings = useStoreSettings();
 
   useEffect(() => {
     if (!cartLoaded) {
@@ -53,6 +56,8 @@ export default function Cart() {
     );
   }
 
+  const totals = calculateOrderTotals(cartTotal, 0, storeSettings);
+
   return (
     <main>
       <div className="container-kh py-4">
@@ -74,7 +79,7 @@ export default function Cart() {
           {/* Summary */}
           <div>
             <div className="lg:sticky lg:top-28">
-              <CartSummary subtotal={cartTotal} />
+              <CartSummary subtotal={cartTotal} totals={totals} />
               <div className="mt-4">
                   <Button to="/checkout" className="w-full" size="lg">
                     Checkout
